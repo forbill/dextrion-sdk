@@ -4,7 +4,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$sdkRoot = $PSScriptRoot
+# Script lives in <repo>\scripts; resolve the SDK root relative to this file.
+$sdkRoot = Split-Path -Parent $PSScriptRoot
 
 if ([string]::IsNullOrWhiteSpace($BuildDirectory)) {
     $BuildDirectory = Join-Path (Split-Path -Parent $sdkRoot) "tmp\dextrion-sdk-tests"
