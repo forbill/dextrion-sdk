@@ -56,7 +56,22 @@ public:
   if(!profile_.identity.id||!*profile_.identity.id||!profile_.identity.idf_target||!*profile_.identity.idf_target)return Status::failure(Error::InvalidArgument,"board profile identity and IDF target are required");
   if(!profile_.soc.gpio_count||profile_.soc.gpio_index_limit<profile_.soc.gpio_count||!profile_.soc.cpu_cores||!profile_.soc.cpu_max_mhz)return Status::failure(Error::InvalidArgument,"SoC capabilities are incomplete");
   for(std::size_t i=0;i<profile_.pin_count;++i){const auto&p=profile_.pins[i];if(p.gpio<0||p.gpio>=profile_.soc.gpio_index_limit)return Status::failure(Error::InvalidArgument,"pin is outside declared SoC GPIO range");for(std::size_t j=i+1;j<profile_.pin_count;++j)if(p.gpio==profile_.pins[j].gpio)return Status::failure(Error::InvalidArgument,"GPIO appears more than once in board profile");if(p.allocatable&&p.role!=PinRole::User)return Status::failure(Error::InvalidArgument,"only user-routed pins may be allocatable");}
-  for(std::size_t i=0;i<profile_.route_count;++i){const auto&r=profile_.routes[i];const auto*p=profile_.find_pin(r.gpio);if(!p||!p->allocatable||p->role!=PinRole::User)return Status::failure(Error::InvalidArgument,"peripheral route must reference an allocatable user GPIO");for(std::size_t j=i+1;j<profile_.route_count;++j)if(r.gpio==profile_.routes[j].gpio&&r.function==profile_.routes[j].function&&r.signal==profile_.routes[j].signal)return Status::failure(Error::InvalidArgument,"duplicate peripheral pin route");}
+  for(std::size_t i=0;i<profile_.route_count;++i){
+   const auto&r=profile_.routes[i];const auto*p=profile_.find_pin(r.gpio);
+   if(!p||!p->allocatable||p->role!=PinRole::User)return Status::failure(Error::InvalidArgument,"peripheral route must reference an allocatable user GPIO");
+   bool compatible=false;
+   switch(r.function){
+    case PinFunction::Uart: compatible=r.signal==PeripheralSignal::UartTx||r.signal==PeripheralSignal::UartRx||r.signal==PeripheralSignal::UartRts||r.signal==PeripheralSignal::UartCts;break;
+    case PinFunction::I2c: compatible=r.signal==PeripheralSignal::I2cSda||r.signal==PeripheralSignal::I2cScl;break;
+    case PinFunction::Spi: compatible=r.signal==PeripheralSignal::SpiMosi||r.signal==PeripheralSignal::SpiMiso||r.signal==PeripheralSignal::SpiClock||r.signal==PeripheralSignal::SpiChipSelect;break;
+    case PinFunction::Pwm: compatible=r.signal==PeripheralSignal::Pwm;break;
+    case PinFunction::Twai: compatible=r.signal==PeripheralSignal::TwaiTx||r.signal==PeripheralSignal::TwaiRx;break;
+    case PinFunction::I2s: compatible=r.signal==PeripheralSignal::I2sDataOut||r.signal==PeripheralSignal::I2sDataIn||r.signal==PeripheralSignal::I2sBitClock||r.signal==PeripheralSignal::I2sWordSelect;break;
+    default: compatible=false;break;
+   }
+   if(!compatible)return Status::failure(Error::InvalidArgument,"peripheral signal does not match route function");
+   for(std::size_t j=i+1;j<profile_.route_count;++j)if(r.gpio==profile_.routes[j].gpio&&r.function==profile_.routes[j].function&&r.signal==profile_.routes[j].signal)return Status::failure(Error::InvalidArgument,"duplicate peripheral pin route");
+  }
   for(std::size_t i=0;i<profile_.resource_count;++i)if(profile_.resources[i].reserved>profile_.resources[i].capacity)return Status::failure(Error::InvalidArgument,"reserved resource exceeds capacity");
   out=profile_;return Status::success();
  }
