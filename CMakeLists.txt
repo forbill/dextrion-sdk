@@ -16,6 +16,7 @@ if(CONFIG_DEXTRION_ENABLE_ESP_IDF_GPIO)
     idf_component_register(
         SRCS ${DEXTRION_SDK_SOURCES}
         INCLUDE_DIRS "include"
+        PRIV_INCLUDE_DIRS "${IDF_PATH}/components/esp_driver_gpio/include"
         REQUIRES ${DEXTRION_SDK_REQUIRES}
         PRIV_REQUIRES esp_driver_gpio
     )
