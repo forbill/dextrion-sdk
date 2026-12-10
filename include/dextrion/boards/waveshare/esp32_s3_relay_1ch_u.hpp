@@ -11,8 +11,8 @@ inline constexpr char kModel[]="ESP32-S3-Relay-1CH-U";
 inline constexpr char kIdfTarget[]="esp32s3";
 inline constexpr std::uint8_t kSocGpioCount=45;
 inline constexpr std::uint32_t kFlashBytes=16U*1024U*1024U;
-inline constexpr std::uint32_t kPsramBytes=8U*1024U*1024U; // ESP32-S3R8 / N16R8
-inline constexpr std::uint32_t kInternalSramBytes=512U*1024U; // physical SRAM, not free heap
+inline constexpr std::uint32_t kPsramBytes=8U*1024U*1024U;
+inline constexpr std::uint32_t kInternalSramBytes=512U*1024U;
 inline constexpr std::uint32_t kRtcSramBytes=16U*1024U;
 inline constexpr std::uint8_t kCpuCores=2;
 inline constexpr std::uint16_t kCpuMaxMhz=240;
@@ -47,18 +47,18 @@ inline constexpr bool kRs485Isolated=true;
 inline constexpr bool kRelayNormallyOpen=true;
 inline constexpr bool kRelayActiveLevelVerified=false;
 }
-// GPIO capacity is limited to the two pins confirmed on the user SH1.0 connector.
-// Memory limits start fully reserved; platform startup must replace them with live free-heap values.
+// Reserved includes pins occupied by onboard functions plus pins not confirmed
+// as routed to user connectors. Only GPIO1/GPIO2 are currently allocatable.
 inline constexpr ResourceLimit kResourceLimits[] = {
-    {ResourceKind::Gpio,2,0},
-    {ResourceKind::Uart,3,1},
-    {ResourceKind::I2c,2,1},
-    {ResourceKind::Spi,2,0},
-    {ResourceKind::LedcChannel,8,0},
-    {ResourceKind::McpwmUnit,2,0},
-    {ResourceKind::TwaiController,1,0},
-    {ResourceKind::I2sPort,2,0},
-    {ResourceKind::AdcUnit,2,0},
+    {ResourceKind::Gpio,45,43},
+    {ResourceKind::Uart,3,1},              // UART1 is wired to onboard RS485
+    {ResourceKind::I2c,2,1},                // one controller used by onboard RTC
+    {ResourceKind::Spi,2,2},                // no complete external SPI pin set verified
+    {ResourceKind::LedcChannel,8,6},        // at most two outputs on confirmed user GPIOs
+    {ResourceKind::McpwmUnit,2,2},          // no verified external MCPWM pin set
+    {ResourceKind::TwaiController,1,1},     // no onboard CAN transceiver
+    {ResourceKind::I2sPort,2,2},            // no verified external I2S pin set
+    {ResourceKind::AdcUnit,2,1},            // conservative single ADC unit allowance
     {ResourceKind::Power3v3MilliAmps,2000,2000},
     {ResourceKind::InternalHeapBytes,kInternalSramBytes,kInternalSramBytes},
     {ResourceKind::PsramHeapBytes,kPsramBytes,kPsramBytes}

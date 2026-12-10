@@ -9,6 +9,11 @@ int main(){
     assert(manager.usage(dextrion::ResourceKind::Gpio).available==2);
     assert(manager.usage(dextrion::ResourceKind::Uart).available==2);
     assert(manager.usage(dextrion::ResourceKind::I2c).available==1);
+    assert(manager.usage(dextrion::ResourceKind::Spi).available==0);
+    assert(manager.usage(dextrion::ResourceKind::LedcChannel).available==2);
+    assert(manager.usage(dextrion::ResourceKind::McpwmUnit).available==0);
+    assert(manager.usage(dextrion::ResourceKind::TwaiController).available==0);
+    assert(manager.usage(dextrion::ResourceKind::I2sPort).available==0);
     assert(manager.usage(dextrion::ResourceKind::Power3v3MilliAmps).available==0);
     assert(manager.usage(dextrion::ResourceKind::InternalHeapBytes).available==0);
     assert(manager.update_limit(dextrion::ResourceKind::InternalHeapBytes,128U*1024U,16U*1024U));

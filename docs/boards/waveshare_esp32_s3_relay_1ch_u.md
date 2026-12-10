@@ -23,20 +23,20 @@ These are hardware capacities, not free application budgets. ESP-IDF, Wi-Fi/BLE,
 
 ## Peripheral resource budget
 
-| Resource | Silicon capacity | Board allocatable now | Board reservation |
-|---|---:|---:|---|
-| GPIO | 45 | 2 | Only confirmed user GPIO1/GPIO2 are allocatable; other GPIOs are reserved or routing is unverified |
-| UART controllers | 3 | 2 | UART1 used by onboard RS485 |
-| I²C controllers | 2 | 1 | One controller used by onboard RTC |
-| General-purpose SPI controllers | 2 | 2 | — |
-| LEDC PWM channels | 8 | 8 | — |
-| MCPWM units | 2 | 2 | — |
-| TWAI/CAN controllers | 1 | 1 | — |
-| I²S ports | 2 | 2 | — |
-| ADC units | 2 | 2 | — |
+| Resource | Silicon capacity | Allocatable by this profile | Reserved / unavailable |
+|---|---:|---:|---:|
+| GPIO | 45 | 2 | 43; only confirmed user GPIO1/GPIO2 are exposed |
+| UART controllers | 3 | 2 | 1 for onboard RS485; UART0 may be reserved by console config |
+| I²C controllers | 2 | 1 | 1 for onboard RTC |
+| General-purpose SPI controllers | 2 | 0 | No complete external SPI pin set verified |
+| LEDC PWM channels | 8 | 2 | Limited by the two confirmed user GPIOs |
+| MCPWM units | 2 | 0 | No verified external MCPWM pin set |
+| TWAI/CAN controllers | 1 | 0 | No onboard CAN transceiver or verified CAN pin pair |
+| I²S ports | 2 | 0 | No verified external I²S pin set |
+| ADC units | 2 | 1 | Conservative allowance; exact ADC pin use must be validated |
 | 3.3 V current budget | 2,000 mA regulator ceiling | 0 mA | Fully reserved until board idle/load current is measured |
 
-UART0 may also need to be reserved when the selected ESP-IDF console configuration uses it. Silicon capability counts are informational and do not imply that signals are routed to an expansion connector.
+These are conservative board-level allocations, not just SoC peripheral counts. GPIO and peripheral resources can share pins through the GPIO matrix; the dedicated GPIO Manager must prevent conflicting simultaneous assignments. Unverified routing is not exposed as allocatable.
 
 ## Board-level resources and pin ownership
 
@@ -64,7 +64,7 @@ Do not assume GPIO3–GPIO14 are routed to an expansion connector. The profile o
 ## Enforcement model
 The board profile supplies `kResourceLimits`. Construct `dextrion::ResourceManager` with that array and pass it through `ServiceContext::resources`. Modules claim resources before initializing drivers. The module name (`IModule::name()`) is the owner key; ModuleManager releases claims after successful stop and startup rollback. If stop fails, claims remain held to prevent unsafe reuse.
 
-The ResourceManager enforces peripheral counts, runtime memory reservations and the conservative 3.3 V current budget. Memory reservations are accounting limits, not an allocator: use ESP-IDF heap capabilities and free memory normally. Exact GPIO number ownership, task stack enforcement, CPU-load policies and runtime power measurement require dedicated services.
+The ResourceManager enforces declared peripheral counts and runtime memory reservations. Memory claims are accounting limits, not an allocator: use ESP-IDF heap capabilities and free memory normally. Exact GPIO-number ownership and pin multiplexing, task stack enforcement, CPU-load policies and runtime power measurement require dedicated services.
 
 ## ESP-IDF
 Run `idf.py set-target esp32s3`, then build `examples/waveshare_esp32_s3_relay_1ch_u`. The example reads live internal/PSRAM heap, applies safety margins, logs the resource budget and demonstrates a bounded LEDC claim. It deliberately does not energize the relay.
