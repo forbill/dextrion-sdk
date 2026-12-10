@@ -37,6 +37,7 @@ extern "C" void app_main(){
     ESP_LOGI("memory","internal free %lu (budget %lu, status %s); PSRAM free %lu (budget %lu, status %s)",
         (unsigned long)internalFree,(unsigned long)internal.available,internalStatus?"ok":"error",
         (unsigned long)psramFree,(unsigned long)psram.available,psramStatus?"ok":"error");
+    ESP_LOGI("resources","resource service %s",services.resources?"attached":"missing");
 
     const auto claim=resources.claim(dextrion::ResourceKind::LedcChannel,2,"demo-indicator");
     if(claim){ESP_LOGI("resources","demo-indicator reserved 2 LEDC channels");resources.release_owner("demo-indicator");}
