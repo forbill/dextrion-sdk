@@ -23,25 +23,26 @@ These are hardware capacities, not free application budgets. ESP-IDF, Wi-Fi/BLE,
 
 ## Peripheral resource budget
 
-| Resource | SoC capacity | Reserved on this board |
-|---|---:|---:|
-| GPIO | 45 | 15 board/system pins |
-| UART controllers | 3 | 1 for onboard RS485 |
-| I²C controllers | 2 | 1 for onboard RTC |
-| General-purpose SPI controllers | 2 | 0 |
-| LEDC PWM channels | 8 | 0 |
-| MCPWM units | 2 | 0 |
-| TWAI/CAN controllers | 1 | 0 |
-| I²S ports | 2 | 0 |
-| ADC units | 2 | 0 |
+| Resource | Silicon capacity | Board allocatable now | Board reservation |
+|---|---:|---:|---|
+| GPIO | 45 | 2 | Only confirmed user GPIO1/GPIO2 are allocatable; other GPIOs are reserved or routing is unverified |
+| UART controllers | 3 | 2 | UART1 used by onboard RS485 |
+| I²C controllers | 2 | 1 | One controller used by onboard RTC |
+| General-purpose SPI controllers | 2 | 2 | — |
+| LEDC PWM channels | 8 | 8 | — |
+| MCPWM units | 2 | 2 | — |
+| TWAI/CAN controllers | 1 | 1 | — |
+| I²S ports | 2 | 2 | — |
+| ADC units | 2 | 2 | — |
+| 3.3 V current budget | 2,000 mA regulator ceiling | 0 mA | Fully reserved until board idle/load current is measured |
 
-The ResourceManager computes allocatable capacity as total minus reserved. GPIO count is only a silicon-wide budget; the future GPIO Manager must additionally validate exact pin ownership and whether a pin is physically routed to a connector. UART0 may also need to be reserved when the selected ESP-IDF console configuration uses it.
+UART0 may also need to be reserved when the selected ESP-IDF console configuration uses it. The resource limits deliberately expose only verified, allocatable capacity. Silicon capability counts are informational and do not imply that signals are routed to an expansion connector.
 
 ## Board-level resources and pin ownership
 
 | Function | GPIO / setting | SDK treatment |
 |---|---|---|
-| Relay CH1 | GPIO47 | Reserved; one relay channel |
+| Relay CH1 | GPIO47 | Reserved; one normally-open relay channel |
 | RS485 TX / RX / DE | GPIO17 / GPIO18 / GPIO21 | Reserved; UART1 |
 | RTC PCF85063 SCL / SDA / INT | GPIO38 / GPIO39 / GPIO40 | Reserved; I²C address 0x51 |
 | USB D- / D+ | GPIO19 / GPIO20 | Reserved for native USB |
@@ -53,19 +54,17 @@ The ResourceManager computes allocatable capacity as total minus reserved. GPIO 
 Do not assume GPIO3–GPIO14 are routed to an expansion connector. The profile only marks GPIO1 and GPIO2 as confirmed user GPIOs from the Waveshare interface description.
 
 ## Power and electrical limits
-
 - Board input: 5 V DC.
-- Published 3.3 V regulator rating: up to 2 A. This is the regulator's absolute rating, not a promise that 2 A is available to external modules; the board's own consumption and thermal conditions must be deducted.
+- Published 3.3 V regulator rating: up to 2 A. This is the regulator's absolute rating, not a promise that 2 A is available to external modules. The current budget is therefore locked at 0 mA until the board's own consumption is measured.
 - Relay contacts: normally-open contact, up to 10 A at 250 V AC or 30 V DC according to Waveshare. Respect load type, inrush, PCB/terminal and enclosure limits.
 - Relay active logic level is not assumed by the SDK profile and must be confirmed on the exact hardware revision.
 - RS485 is galvanically isolated; onboard 120 Ω termination is optional/jumper-controlled.
 - Mains wiring and service require isolation and qualified personnel.
 
 ## Enforcement model
+The board profile supplies `kResourceLimits`. Construct `dextrion::ResourceManager` with that array and pass it through `ServiceContext::resources`. Modules must claim a resource before initializing its driver and release claims on stop. ModuleManager automatically releases all claims owned by a module (owner name must equal `IModule::name()`) during stop and startup rollback. Over-budget requests are rejected.
 
-The board profile supplies `kResourceLimits`. Construct `dextrion::ResourceManager` with that array and pass it through `ServiceContext::resources`. Modules must claim a resource before initializing its driver and release claims on stop. Over-budget requests are rejected.
-
-The current ResourceManager enforces peripheral quantities. Exact GPIO number ownership, live heap/PSRAM allocation checks, task stack budgets and power-current accounting are separate enforcement layers and must not be inferred from the static resource counts.
+The current ResourceManager enforces declared peripheral counts and the conservative 3.3 V current budget. Exact GPIO number ownership, live heap/PSRAM allocation checks, task stack budgets and runtime power measurement are separate enforcement layers and must not be inferred from static resource counts.
 
 ## ESP-IDF
 Run `idf.py set-target esp32s3`, then build `examples/waveshare_esp32_s3_relay_1ch_u`. The example logs the hardware budget and demonstrates a bounded LEDC resource claim. It deliberately does not energize the relay.
