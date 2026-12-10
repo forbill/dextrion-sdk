@@ -1,6 +1,7 @@
 #include "dextrion/core/module_manager.hpp"
 #include "dextrion/core/resource_manager.hpp"
 #include "dextrion/core/gpio_manager.hpp"
+#include "dextrion/core/pin_manager.hpp"
 #include "dextrion/boards/waveshare/esp32_s3_relay_1ch_u.hpp"
 
 #include <cassert>
@@ -56,7 +57,9 @@ int main() {
     BoardProfile profile{};
     assert(boards::waveshare::esp32_s3_relay_1ch_u::make_profile(profile));
     FakeGpioHardware hardware;
-    GpioManager gpio(profile, hardware);
+    PinManager pins(profile);
+    GpioManager gpio(pins, hardware);
+    context.pins = &pins;
     context.gpio = &gpio;
 
     GpioModule normal;
