@@ -4,7 +4,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (`dextrion_sdk`)  
-**Current version:** 0.8.0
+**Current version:** 0.9.0
 
 ## Implemented foundation
 - Dependency-aware module lifecycle, deterministic startup and reverse shutdown.
@@ -44,7 +44,7 @@ Output level is mandatory. The ESP-IDF adapter preloads the output latch before 
 dependencies:
   dextrion_sdk:
     git: https://github.com/forbill/dextrion-sdk.git
-    version: "^0.7.0"
+    version: "^0.9.0"
 ```
 
 UART/I2C/SPI/PWM drivers must claim their physical signal pins through the same PinManager injected as `ServiceContext::pins`. Peripheral controller budgets are still reserved separately through ResourceManager.\n\n## Boundaries
@@ -55,4 +55,4 @@ UART/I2C/SPI/PWM drivers must claim their physical signal pins through the same 
 - Hardware profile values must be checked against the exact board/module revision. ESP-IDF builds and hardware validation remain required before production use.
 
 ## Planned services
-Peripheral pin mapping across UART/I2C/SPI/PWM, Wi-Fi/network, MQTT, HTTP, OTA, storage, diagnostics, command registry, task stack enforcement and runtime power measurement.
+- BoardProfile contains explicit, validated peripheral signal routes; unsupported mappings are rejected.\n- PeripheralPinMapper atomically reserves UART, I2C and SPI signal pins plus controller budgets.\n- Added platform service contracts for UART, I2C and SPI; hardware-specific adapters remain platform work.\n\n## Peripheral pin mapping\nAdd only verified routes to a board profile with `add_route(gpio, PinFunction::Uart, PeripheralSignal::UartTx)`. Use `PeripheralPinMapper` to claim complete signal sets. The Waveshare profile deliberately defines no external UART/I2C/SPI routes because the available connector routing has not been verified.
