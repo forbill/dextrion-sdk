@@ -10,7 +10,17 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 - **Platform services:** GPIO, Network, MQTT, HTTP, OTA, Storage and Diagnostics adapters.
 - **Application modules:** device/product-specific behavior and protocol drivers.
 
-## Physical pin ownership\n1. Construct exactly one PinManager from the normalized board profile and inject it as ServiceContext::pins. GPIO and every peripheral service must share this instance.\n2. PinManager is the sole runtime authority for physical GPIO ownership. GPIO, UART, I2C, SPI, PWM, TWAI, I2S and other peripheral services claim pins with a PinFunction and module owner. Duplicate claims return PinAlreadyClaimed; requests are never silently ignored.\n3. Peripheral controller capacity (for example UART instances) is reserved separately through ResourceManager. Controller availability and physical pin ownership are independent checks.\n4. After successful module stop, ModuleManager releases remaining owner claims. If module stop or GPIO hardware reset fails, claims remain held.\n\nPeripheralPinMapper validates complete UART TX/RX, I2C SDA/SCL and SPI MOSI/MISO/CLK/CS routes against BoardProfile, then reserves the corresponding controller budget. Pin claims are transactional: a partial pin-set failure rolls back prior pins and the controller reservation. Each module may hold one claim of each bus type through this mapper.\n\n`IUartService`, `II2cService` and `ISpiService` define platform adapter contracts. They do not yet provide ESP-IDF hardware implementations.\n\n## GPIO ownership and hardware contract
+## Physical pin ownership
+1. Construct exactly one PinManager from the normalized board profile and inject it as ServiceContext::pins. GPIO and every peripheral service must share this instance.
+2. PinManager is the sole runtime authority for physical GPIO ownership. GPIO, UART, I2C, SPI, PWM, TWAI, I2S and other peripheral services claim pins with a PinFunction and module owner. Duplicate claims return PinAlreadyClaimed; requests are never silently ignored.
+3. Peripheral controller capacity (for example UART instances) is reserved separately through ResourceManager. Controller availability and physical pin ownership are independent checks.
+4. After successful module stop, ModuleManager releases remaining owner claims. If module stop or GPIO hardware reset fails, claims remain held.
+
+PeripheralPinMapper validates complete UART TX/RX, I2C SDA/SCL and SPI MOSI/MISO/CLK/CS routes against BoardProfile, then reserves the corresponding controller budget. Pin claims are transactional: a partial pin-set failure rolls back prior pins and the controller reservation. Each module may hold one claim of each bus type through this mapper.
+
+`IUartService`, `II2cService` and `ISpiService` define platform adapter contracts. They do not yet provide ESP-IDF hardware implementations.
+
+## GPIO ownership and hardware contract
 1. Construct GpioManager with the shared PinManager and an IGpioHardware implementation; inject it as ServiceContext::gpio.
 2. Modules configure a pin during configure() using configure_input(gpio, pull, module.name()) or configure_output(gpio, initial_level, module.name()).
 3. Output initial level is mandatory. The API intentionally has no default.
