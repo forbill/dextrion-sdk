@@ -4,7 +4,10 @@
 #include "esp_log.h"
 namespace board=dextrion::boards::waveshare::esp32_s3_relay_1ch_u;
 extern "C" void app_main(){
-    dextrion::ResourceManager resources(board::kResourceLimits,board::kResourceLimitCount);
+    dextrion::BoardProfile profile{};
+    const auto profileStatus=board::make_profile(profile);
+    if(!profileStatus){ESP_LOGE("board","invalid board profile: %s",profileStatus.message);return;}
+    dextrion::ResourceManager resources(profile);
     dextrion::ServiceContext services{};services.resources=&resources;
 
     const auto internalFree=static_cast<std::uint32_t>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT));
