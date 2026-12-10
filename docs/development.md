@@ -6,16 +6,16 @@ The repository is an ESP-IDF component package, not a standalone ESP-IDF project
     dependencies:
       dextrion_sdk:
         git: https://github.com/forbill/dextrion-sdk.git
-        version: "^0.4.0"
+        version: "^0.6.0"
 
 The complete minimal consumer project is in examples/basic_app. From that directory, use the normal ESP-IDF workflow: idf.py set-target esp32s3, then idf.py build.
 
 ## Board profiles and resource budgets
-Select one board profile at build time. Create a ResourceManager from its kResourceLimits and inject it as ServiceContext::resources. A module must claim resources during configure using its own module name as owner. ModuleManager releases a module's claims after a successful stop and during successful startup rollback. If stop fails, claims remain held to prevent another module from taking over potentially active hardware.
+Select one board profile at build time and normalize it with load_board_profile(). Create a ResourceManager and GpioManager from that profile, then inject them as ServiceContext::resources and ServiceContext::gpio. A module must claim resources during configure using its own module name as owner. ModuleManager releases a module's claims after a successful stop and during successful startup rollback. If stop fails, claims remain held to prevent another module from taking over potentially active hardware.
 
 Memory limits start fully reserved. During platform startup, query live free heap/PSRAM and call ResourceManager::update_limit(kind, free_bytes, safety_reserve_bytes). Modules must claim memory before allocating large buffers. Claims are accounting reservations; code must still use the correct ESP-IDF heap capabilities and free allocations normally.
 
-ResourceManager enforces declared budgets, not arbitrary allocations made outside the service. GPIO pin ownership, task stack enforcement, CPU-load policies and runtime power measurement need dedicated services. ResourceManager is fixed-capacity and not thread-safe.
+ResourceManager enforces declared budgets, not arbitrary allocations made outside the service. GpioManager enforces exclusive pin ownership, but platform-specific adapters must still configure the actual ESP-IDF GPIO mode. Task stack enforcement, CPU-load policies and runtime power measurement need dedicated services. ResourceManager is fixed-capacity and not thread-safe.
 
 Current profile:
 - Waveshare ESP32-S3-Relay-1CH-U: docs/boards/waveshare_esp32_s3_relay_1ch_u.md
