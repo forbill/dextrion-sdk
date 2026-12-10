@@ -62,3 +62,19 @@ Board profiles declare explicit signal routes with add_route(gpio, PinFunction::
 - No SolarLogger, Deye or Solarman-specific code belongs in this SDK.
 - ResourceManager and GpioManager use fixed-capacity tables and are not thread-safe; serialize claims/releases through the application control task or protect them externally.
 - Hardware profile values must be checked against the exact board/module revision. ESP-IDF builds and hardware validation remain required before production use.
+
+## Board devices and logical controls
+
+`BoardProfile` describes both physical GPIO reservations and logical onboard devices. A logical device (for example `relay_1`) maps to its board-owned GPIO through a `RelayDefinition`; application code addresses the logical name rather than hard-coding a GPIO number.
+
+```cpp
+auto relay = devices.relay("relay_1");
+relay.on();
+relay.off();
+relay.toggle();
+auto state = relay.state();
+```
+
+The board profile must explicitly mark relay active polarity as verified before `RelayDriver::begin()` configures the output. Until then initialization returns `ConfigurationIncomplete` without touching the relay GPIO. `state()` reports the last commanded output state; it is not contact feedback unless a feedback input is added to the board definition and driver. `inverse` is available as an alias for `toggle`.
+
+Onboard device pins are reserved from normal user GPIO allocation. `PinManager` grants access only when a registered logical device claims its exact mapped pin.

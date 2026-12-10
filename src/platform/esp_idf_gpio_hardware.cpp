@@ -43,6 +43,13 @@ Status EspIdfGpioHardware::configure_output(int gpio, GpioLevel initial_level) n
     return gpio_error(gpio_config(&config));
 }
 
+Status EspIdfGpioHardware::write_output(int gpio, GpioLevel level) noexcept {
+    if (gpio < 0 || gpio >= GPIO_NUM_MAX || !GPIO_IS_VALID_OUTPUT_GPIO(gpio)) {
+        return Status::failure(Error::InvalidArgument, "GPIO cannot be used as output");
+    }
+    return gpio_error(gpio_set_level(static_cast<gpio_num_t>(gpio), level == GpioLevel::High ? 1U : 0U));
+}
+
 Status EspIdfGpioHardware::reset(int gpio) noexcept {
     if (gpio < 0 || gpio >= GPIO_NUM_MAX) {
         return Status::failure(Error::InvalidArgument, "invalid GPIO number");

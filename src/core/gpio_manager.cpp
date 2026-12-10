@@ -15,6 +15,18 @@ Status GpioManager::configure_output(int gpio,GpioLevel level,const char* name)n
  r=hardware_.configure_output(gpio,level);if(!r){(void)pins_.release(gpio,name);return r;}
  *slot={gpio,GpioMode::Output,true};return Status::success();
 }
+Status GpioManager::configure_device_output(int gpio,GpioLevel level,const char* name)noexcept{
+ auto* slot=free_slot();if(!slot)return Status::failure(Error::PinClaimTableFull,"GPIO state table is full");
+ auto r=pins_.claim_device(gpio,name);if(!r)return r;
+ r=hardware_.configure_output(gpio,level);if(!r){(void)pins_.release(gpio,name);return r;}
+ *slot={gpio,GpioMode::Output,true};return Status::success();
+}
+Status GpioManager::write_output(int gpio,GpioLevel level,const char* name)noexcept{
+ if(!name||!*name)return Status::failure(Error::InvalidArgument,"invalid GPIO owner");
+ auto* state=find_state(gpio);const auto* current=pins_.owner(gpio);
+ if(!state||state->mode!=GpioMode::Output||!current||std::strcmp(current,name)!=0)return Status::failure(Error::PinNotClaimed,"GPIO output is not claimed by owner");
+ return hardware_.write_output(gpio,level);
+}
 Status GpioManager::release(int gpio,const char* name)noexcept{
  if(!name||!*name)return Status::failure(Error::InvalidArgument,"invalid GPIO owner");
  auto* s=find_state(gpio);const auto* current=pins_.owner(gpio);

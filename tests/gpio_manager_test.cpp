@@ -22,6 +22,7 @@ public:
         if (fail_config) return dextrion::Status::failure(dextrion::Error::GpioHardwareFailure, "mock config failure");
         configured_gpio = gpio; output_level = level; return dextrion::Status::success();
     }
+    dextrion::Status write_output(int gpio, dextrion::GpioLevel level) noexcept override { configured_gpio = gpio; output_level = level; return dextrion::Status::success(); }
     dextrion::Status reset(int gpio) noexcept override {
         if (fail_reset) return dextrion::Status::failure(dextrion::Error::GpioHardwareFailure, "mock reset failure");
         reset_gpio = gpio; return dextrion::Status::success();
@@ -36,6 +37,11 @@ int main() {
     dextrion::GpioManager gpio(pins, hardware);
 
     assert(!gpio.configure_output(47, dextrion::GpioLevel::Low, "relay"));
+    assert(gpio.configure_device_output(47, dextrion::GpioLevel::High, "relay_1"));
+    assert(gpio.is_claimed(47));
+    assert(gpio.write_output(47, dextrion::GpioLevel::Low, "relay_1"));
+    assert(!gpio.write_output(47, dextrion::GpioLevel::High, "wrong-owner"));
+    assert(gpio.release(47, "relay_1"));
     assert(!gpio.configure_input(19, dextrion::GpioPull::None, "usb"));
     assert(!gpio.configure_input(3, dextrion::GpioPull::None, "unknown"));
 

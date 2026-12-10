@@ -10,6 +10,7 @@ class IPinService {
 public:
  virtual ~IPinService()=default;
  virtual Status claim(int gpio,PinFunction function,const char* owner) noexcept=0;
+ virtual Status claim_device(int,const char*) noexcept { return Status::failure(Error::PinUnavailable,"board device pin claims are not supported"); }
  virtual Status claim_peripheral(int gpio,PinFunction function,PeripheralSignal signal,const char* owner) noexcept=0;
  virtual Status release(int gpio,const char* owner) noexcept=0;
  virtual Status release_owner(const char* owner) noexcept=0;

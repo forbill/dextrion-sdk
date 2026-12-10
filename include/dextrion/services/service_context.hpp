@@ -9,6 +9,8 @@
 
 namespace dextrion {
 
+class DeviceManager;
+
 enum class GpioMode : unsigned char { Input, Output, OpenDrain, Analog, Peripheral };
 
 class ILogger {
@@ -24,6 +26,8 @@ public:
     virtual Status configure_input(int gpio, GpioPull pull, const char* owner) noexcept = 0;
     // Initial output level is mandatory: there is intentionally no default value.
     virtual Status configure_output(int gpio, GpioLevel initial_level, const char* owner) noexcept = 0;
+    virtual Status configure_device_output(int gpio, GpioLevel initial_level, const char* owner) noexcept { return configure_output(gpio, initial_level, owner); }
+    virtual Status write_output(int gpio, GpioLevel level, const char* owner) noexcept = 0;
     virtual Status release(int gpio, const char* owner) noexcept = 0;
     virtual Status release_owner(const char* owner) noexcept = 0;
     virtual bool is_claimed(int gpio) const noexcept = 0;
@@ -38,6 +42,7 @@ class IStorageService { public: virtual ~IStorageService() = default; };
 struct ServiceContext {
     ILogger* logger{nullptr};
     IGpioService* gpio{nullptr};
+    DeviceManager* devices{nullptr};
     IPinService* pins{nullptr};
     IPeripheralPinMapper* peripheral_pins{nullptr};
     IUartService* uart{nullptr};

@@ -1,11 +1,12 @@
 #pragma once
 #include <cstdint>
 #include "dextrion/core/module_manager.hpp"
+#include "dextrion/core/device_manager.hpp"
 namespace dextrion {
 inline constexpr const char* kSdkName = "DEXTRION SDK";
 inline constexpr std::uint32_t kSdkVersionMajor = 0;
 inline constexpr std::uint32_t kSdkVersionMinor = 9;
-inline constexpr std::uint32_t kSdkVersionPatch = 1;
+inline constexpr std::uint32_t kSdkVersionPatch = 2;
 struct SdkInfo {
     const char* name;
     std::uint32_t major;

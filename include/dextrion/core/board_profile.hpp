@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstring>
 #include "dextrion/core/resource_types.hpp"
+#include "dextrion/core/device_definition.hpp"
 #include "dextrion/core/result.hpp"
 #include "dextrion/services/pin_service.hpp"
 namespace dextrion {
@@ -16,14 +17,16 @@ struct BoardMemory { std::uint32_t flash_bytes{0},internal_sram_bytes{0},rtc_sra
 struct BoardElectrical { std::uint16_t supply_millivolts{0},regulator_3v3_max_milliamps{0}; };
 class BoardProfile {
 public:
- static constexpr std::size_t kMaxPins=64,kMaxRoutes=128,kMaxResources=static_cast<std::size_t>(ResourceKind::Count);
+ static constexpr std::size_t kMaxPins=64,kMaxRoutes=128,kMaxRelays=8,kMaxResources=static_cast<std::size_t>(ResourceKind::Count);
  BoardIdentity identity{};SocCapabilities soc{};BoardMemory memory{};BoardElectrical electrical{};
  std::array<BoardPin,kMaxPins> pins{};std::size_t pin_count{0};
  std::array<BoardPinRoute,kMaxRoutes> routes{};std::size_t route_count{0};
+ std::array<RelayDefinition,kMaxRelays> relays{};std::size_t relay_count{0};
  std::array<ResourceLimit,kMaxResources> resources{};std::size_t resource_count{0};
  const ResourceLimit* resource_limits()const noexcept{return resources.data();}
  std::size_t resource_limit_count()const noexcept{return resource_count;}
  const BoardPin* find_pin(int gpio)const noexcept{for(std::size_t i=0;i<pin_count;++i)if(pins[i].gpio==gpio)return &pins[i];return nullptr;}
+ const RelayDefinition* find_relay(const char* id)const noexcept{if(!id)return nullptr;for(std::size_t i=0;i<relay_count;++i)if(relays[i].id&&std::strcmp(relays[i].id,id)==0)return &relays[i];return nullptr;}
  bool supports_route(int gpio,PinFunction fn,PeripheralSignal signal)const noexcept{
   for(std::size_t i=0;i<route_count;++i)if(routes[i].gpio==gpio&&routes[i].function==fn&&routes[i].signal==signal)return true;
   return false;
@@ -36,10 +39,14 @@ public:
  BoardProfileBuilder& gpio_index_limit(std::uint8_t n)noexcept{profile_.soc.gpio_index_limit=n;return *this;}
  BoardProfileBuilder& memory(std::uint32_t f,std::uint32_t s,std::uint32_t r,std::uint32_t p)noexcept{profile_.memory={f,s,r,p};return *this;}
  BoardProfileBuilder& electrical(std::uint16_t mv,std::uint16_t ma)noexcept{profile_.electrical={mv,ma};return *this;}
- BoardProfileBuilder& clear_pins()noexcept{profile_.pin_count=0;profile_.route_count=0;return *this;}
+ BoardProfileBuilder& clear_pins()noexcept{profile_.pin_count=0;profile_.route_count=0;profile_.relay_count=0;return *this;}
  BoardProfileBuilder& add_pin(int gpio,PinRole role,bool alloc,const char* fn)noexcept{
   if(profile_.pin_count>=BoardProfile::kMaxPins){error_=Status::failure(Error::InvalidArgument,"board profile pin table is full");return *this;}
   profile_.pins[profile_.pin_count++]={static_cast<std::int16_t>(gpio),role,alloc,fn};return *this;
+ }
+ BoardProfileBuilder& add_relay(const char* id,std::uint8_t channel,int gpio,bool active_high,bool active_verified)noexcept{
+  if(profile_.relay_count>=BoardProfile::kMaxRelays||!id||!*id||channel==0){error_=Status::failure(Error::InvalidArgument,"invalid or full relay device catalog");return *this;}
+  profile_.relays[profile_.relay_count++]={id,channel,static_cast<std::int16_t>(gpio),active_high,active_verified};return *this;
  }
  BoardProfileBuilder& add_route(int gpio,PinFunction fn,PeripheralSignal signal)noexcept{
   if(profile_.route_count>=BoardProfile::kMaxRoutes){error_=Status::failure(Error::InvalidArgument,"board profile route table is full");return *this;}
@@ -56,6 +63,7 @@ public:
   if(!profile_.identity.id||!*profile_.identity.id||!profile_.identity.idf_target||!*profile_.identity.idf_target)return Status::failure(Error::InvalidArgument,"board profile identity and IDF target are required");
   if(!profile_.soc.gpio_count||profile_.soc.gpio_index_limit<profile_.soc.gpio_count||!profile_.soc.cpu_cores||!profile_.soc.cpu_max_mhz)return Status::failure(Error::InvalidArgument,"SoC capabilities are incomplete");
   for(std::size_t i=0;i<profile_.pin_count;++i){const auto&p=profile_.pins[i];if(p.gpio<0||p.gpio>=profile_.soc.gpio_index_limit)return Status::failure(Error::InvalidArgument,"pin is outside declared SoC GPIO range");for(std::size_t j=i+1;j<profile_.pin_count;++j)if(p.gpio==profile_.pins[j].gpio)return Status::failure(Error::InvalidArgument,"GPIO appears more than once in board profile");if(p.allocatable&&p.role!=PinRole::User)return Status::failure(Error::InvalidArgument,"only user-routed pins may be allocatable");}
+  for(std::size_t i=0;i<profile_.relay_count;++i){const auto&d=profile_.relays[i];const auto*pin=profile_.find_pin(d.control_gpio);if(!pin||pin->role!=PinRole::OnboardPeripheral||pin->allocatable)return Status::failure(Error::InvalidArgument,"relay must map to a reserved onboard GPIO");for(std::size_t j=i+1;j<profile_.relay_count;++j)if(std::strcmp(d.id,profile_.relays[j].id)==0||d.channel==profile_.relays[j].channel)return Status::failure(Error::InvalidArgument,"duplicate relay id or channel");}
   for(std::size_t i=0;i<profile_.route_count;++i){
    const auto&r=profile_.routes[i];const auto*p=profile_.find_pin(r.gpio);
    if(!p||!p->allocatable||p->role!=PinRole::User)return Status::failure(Error::InvalidArgument,"peripheral route must reference an allocatable user GPIO");

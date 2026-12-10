@@ -27,3 +27,8 @@ add_executable(peripheral_pin_mapper_test peripheral_pin_mapper_test.cpp ../src/
 target_include_directories(peripheral_pin_mapper_test PRIVATE ../include)
 target_compile_features(peripheral_pin_mapper_test PRIVATE cxx_std_17)
 add_test(NAME peripheral_pin_mapper_test COMMAND peripheral_pin_mapper_test)
+
+add_executable(device_manager_test device_manager_test.cpp)
+target_include_directories(device_manager_test PRIVATE ../include)
+target_compile_features(device_manager_test PRIVATE cxx_std_17)
+add_test(NAME device_manager_test COMMAND device_manager_test)

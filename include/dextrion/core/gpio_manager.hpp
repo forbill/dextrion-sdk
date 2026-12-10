@@ -12,6 +12,8 @@ public:
  GpioManager(PinManager& pins,IGpioHardware& hardware) noexcept:pins_(pins),hardware_(hardware){}
  Status configure_input(int gpio,GpioPull pull,const char* owner) noexcept override;
  Status configure_output(int gpio,GpioLevel initial_level,const char* owner) noexcept override;
+ Status configure_device_output(int gpio,GpioLevel initial_level,const char* owner) noexcept override;
+ Status write_output(int gpio,GpioLevel level,const char* owner) noexcept override;
  Status release(int gpio,const char* owner) noexcept override;
  Status release_owner(const char* owner) noexcept override;
  bool is_claimed(int gpio)const noexcept override{return pins_.is_claimed(gpio);}

@@ -11,6 +11,7 @@ class FakeGpioHardware final : public IGpioHardware {
 public:
     Status configure_input(int, GpioPull) noexcept override { return Status::success(); }
     Status configure_output(int, GpioLevel) noexcept override { return Status::success(); }
+    Status write_output(int, GpioLevel) noexcept override { return Status::success(); }
     Status reset(int) noexcept override { return Status::success(); }
 };
 
