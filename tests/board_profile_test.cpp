@@ -1,22 +1,59 @@
 #include "dextrion/core/resource_manager.hpp"
 #include "dextrion/boards/waveshare/esp32_s3_relay_1ch_u.hpp"
 #include <cassert>
+
+class CustomBoard final : public dextrion::IBoardProfile {
+public:
+    dextrion::Status configure(dextrion::BoardProfileBuilder& b) const noexcept override {
+        b.identity("custom_controller","DIY","ESP32-S3 custom","esp32s3")
+         .soc(49,2,240,true,true)
+         .memory(8U*1024U*1024U,512U*1024U,16U*1024U,8U*1024U*1024U)
+         .electrical(5000,1000)
+         .add_pin(4,dextrion::PinRole::User,true,"custom output")
+         .add_pin(5,dextrion::PinRole::Reserved,false,"external flash CS")
+         .resource(dextrion::ResourceKind::Gpio,49,47)
+         .resource(dextrion::ResourceKind::Uart,3,2)
+         .resource(dextrion::ResourceKind::InternalHeapBytes,512U*1024U,512U*1024U);
+        return dextrion::Status::success();
+    }
+};
+
 int main(){
     namespace board=dextrion::boards::waveshare::esp32_s3_relay_1ch_u;
     static_assert(board::kCpuCores==2);
     static_assert(board::kPsramBytes==8U*1024U*1024U);
-    dextrion::ResourceManager manager(board::kResourceLimits,board::kResourceLimitCount);
-    assert(manager.usage(dextrion::ResourceKind::Gpio).available==2);
-    assert(manager.usage(dextrion::ResourceKind::Uart).available==2);
-    assert(manager.usage(dextrion::ResourceKind::I2c).available==1);
-    assert(manager.usage(dextrion::ResourceKind::Spi).available==0);
-    assert(manager.usage(dextrion::ResourceKind::LedcChannel).available==2);
-    assert(manager.usage(dextrion::ResourceKind::McpwmUnit).available==0);
-    assert(manager.usage(dextrion::ResourceKind::TwaiController).available==0);
-    assert(manager.usage(dextrion::ResourceKind::I2sPort).available==0);
-    assert(manager.usage(dextrion::ResourceKind::Power3v3MilliAmps).available==0);
-    assert(manager.usage(dextrion::ResourceKind::InternalHeapBytes).available==0);
-    assert(manager.update_limit(dextrion::ResourceKind::InternalHeapBytes,128U*1024U,16U*1024U));
-    assert(manager.usage(dextrion::ResourceKind::InternalHeapBytes).available==112U*1024U);
+
+    dextrion::BoardProfile ready{};
+    assert(board::make_profile(ready));
+    dextrion::ResourceManager ready_resources(ready);
+    assert(ready_resources.usage(dextrion::ResourceKind::Gpio).available==2);
+    assert(ready_resources.usage(dextrion::ResourceKind::Uart).available==2);
+    assert(ready_resources.usage(dextrion::ResourceKind::I2c).available==1);
+    assert(ready_resources.usage(dextrion::ResourceKind::Spi).available==0);
+    assert(ready_resources.usage(dextrion::ResourceKind::LedcChannel).available==2);
+    assert(ready_resources.usage(dextrion::ResourceKind::McpwmUnit).available==0);
+    assert(ready_resources.usage(dextrion::ResourceKind::TwaiController).available==0);
+    assert(ready_resources.usage(dextrion::ResourceKind::I2sPort).available==0);
+    assert(ready_resources.usage(dextrion::ResourceKind::Power3v3MilliAmps).available==0);
+    assert(ready_resources.usage(dextrion::ResourceKind::InternalHeapBytes).available==0);
+    assert(ready_resources.update_limit(dextrion::ResourceKind::InternalHeapBytes,128U*1024U,16U*1024U));
+    assert(ready_resources.usage(dextrion::ResourceKind::InternalHeapBytes).available==112U*1024U);
+    assert(ready.find_pin(47)!=nullptr && !ready.find_pin(47)->allocatable);
+    assert(ready.find_pin(1)!=nullptr && ready.find_pin(1)->allocatable);
+
+    dextrion::BoardProfile custom{};
+    assert(dextrion::load_board_profile(CustomBoard{},custom));
+    dextrion::ResourceManager custom_resources(custom);
+    assert(custom_resources.usage(dextrion::ResourceKind::Gpio).available==2);
+    assert(custom_resources.usage(dextrion::ResourceKind::Uart).available==1);
+    assert(custom.find_pin(4)!=nullptr && custom.find_pin(4)->allocatable);
+    assert(custom.find_pin(5)!=nullptr && !custom.find_pin(5)->allocatable);
+
+    dextrion::BoardProfileBuilder invalid;
+    invalid.identity("bad","DIY","bad","esp32s3").soc(49,2,240,true,true)
+           .add_pin(4,dextrion::PinRole::User,true,"one")
+           .add_pin(4,dextrion::PinRole::User,true,"duplicate");
+    dextrion::BoardProfile rejected{};
+    assert(!invalid.build(rejected));
     return 0;
 }
