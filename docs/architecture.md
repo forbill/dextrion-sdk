@@ -17,6 +17,15 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 4. `ResourceManager` is constructed directly from that normalized object. No SDK subsystem branches on whether the profile is built-in or custom.
 5. Board revisions may derive from a built-in profile and override scalar/resource settings. Pin maps are explicit; duplicate pin definitions are rejected.
 
+## GPIO ownership contract
+1. Create GpioManager from the normalized board profile and inject it as ServiceContext::gpio.
+2. A module claims a physical pin during configure() with claim(gpio, mode, module.name()).
+3. Only pins explicitly marked allocatable with PinRole::User are claimable. Onboard, USB, boot-strapping, debug, reserved and undeclared pins are rejected.
+4. A physical GPIO can have only one owner. A claim records the requested mode; platform-specific adapters remain responsible for applying electrical configuration to hardware.
+5. After successful module stop(), ModuleManager releases that module's GPIO claims and generic resource claims. If stop() fails, both remain held.
+
+GpioManager uses a fixed claim table and is not thread-safe. Claims/releases must be serialized by the application control task or protected externally. The normalized board profile is copied into the manager.
+
 ## Resource allocation contract
 1. The application selects exactly one board profile at build time.
 2. It creates a ResourceManager directly from the normalized BoardProfile.
