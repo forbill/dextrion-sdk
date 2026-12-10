@@ -19,7 +19,7 @@ The U version uses the external SMA antenna. The default controller configuratio
 | Flash | 16 MiB |
 | Programmable GPIOs | 45 silicon GPIOs (not all are exposed) |
 
-These are hardware capacities, not free application budgets. ESP-IDF, Wi-Fi/BLE, stacks, drivers, caches and application data consume memory. Runtime code must check free internal heap and PSRAM before large allocations.
+These are hardware capacities, not free application budgets. ESP-IDF, Wi-Fi/BLE, stacks, drivers, caches and application data consume memory. The profile therefore starts internal-heap and PSRAM budgets fully reserved. During platform startup, query live free memory and call `ResourceManager::update_limit` with the free amount and a safety reserve. The example uses 16 KiB internal and 32 KiB PSRAM safety margins. Every module must claim memory budget before allocating large buffers.
 
 ## Peripheral resource budget
 
@@ -36,7 +36,7 @@ These are hardware capacities, not free application budgets. ESP-IDF, Wi-Fi/BLE,
 | ADC units | 2 | 2 | — |
 | 3.3 V current budget | 2,000 mA regulator ceiling | 0 mA | Fully reserved until board idle/load current is measured |
 
-UART0 may also need to be reserved when the selected ESP-IDF console configuration uses it. The resource limits deliberately expose only verified, allocatable capacity. Silicon capability counts are informational and do not imply that signals are routed to an expansion connector.
+UART0 may also need to be reserved when the selected ESP-IDF console configuration uses it. Silicon capability counts are informational and do not imply that signals are routed to an expansion connector.
 
 ## Board-level resources and pin ownership
 
@@ -55,19 +55,19 @@ Do not assume GPIO3–GPIO14 are routed to an expansion connector. The profile o
 
 ## Power and electrical limits
 - Board input: 5 V DC.
-- Published 3.3 V regulator rating: up to 2 A. This is the regulator's absolute rating, not a promise that 2 A is available to external modules. The current budget is therefore locked at 0 mA until the board's own consumption is measured.
+- Published 3.3 V regulator rating: up to 2 A. This is the regulator's absolute rating, not a promise that 2 A is available to external modules. The current budget is locked at 0 mA until the board's own consumption is measured.
 - Relay contacts: normally-open contact, up to 10 A at 250 V AC or 30 V DC according to Waveshare. Respect load type, inrush, PCB/terminal and enclosure limits.
 - Relay active logic level is not assumed by the SDK profile and must be confirmed on the exact hardware revision.
 - RS485 is galvanically isolated; onboard 120 Ω termination is optional/jumper-controlled.
 - Mains wiring and service require isolation and qualified personnel.
 
 ## Enforcement model
-The board profile supplies `kResourceLimits`. Construct `dextrion::ResourceManager` with that array and pass it through `ServiceContext::resources`. Modules must claim a resource before initializing its driver and release claims on stop. ModuleManager automatically releases all claims owned by a module (owner name must equal `IModule::name()`) during stop and startup rollback. Over-budget requests are rejected.
+The board profile supplies `kResourceLimits`. Construct `dextrion::ResourceManager` with that array and pass it through `ServiceContext::resources`. Modules claim resources before initializing drivers. The module name (`IModule::name()`) is the owner key; ModuleManager releases claims after successful stop and startup rollback. If stop fails, claims remain held to prevent unsafe reuse.
 
-The current ResourceManager enforces declared peripheral counts and the conservative 3.3 V current budget. Exact GPIO number ownership, live heap/PSRAM allocation checks, task stack budgets and runtime power measurement are separate enforcement layers and must not be inferred from static resource counts.
+The ResourceManager enforces peripheral counts, runtime memory reservations and the conservative 3.3 V current budget. Memory reservations are accounting limits, not an allocator: use ESP-IDF heap capabilities and free memory normally. Exact GPIO number ownership, task stack enforcement, CPU-load policies and runtime power measurement require dedicated services.
 
 ## ESP-IDF
-Run `idf.py set-target esp32s3`, then build `examples/waveshare_esp32_s3_relay_1ch_u`. The example logs the hardware budget and demonstrates a bounded LEDC resource claim. It deliberately does not energize the relay.
+Run `idf.py set-target esp32s3`, then build `examples/waveshare_esp32_s3_relay_1ch_u`. The example reads live internal/PSRAM heap, applies safety margins, logs the resource budget and demonstrates a bounded LEDC claim. It deliberately does not energize the relay.
 
 ## References
 - [Waveshare product page and board specifications](https://www.waveshare.com/esp32-s3-relay-1ch.htm)

@@ -1,1 +1,1 @@
-idf_component_register(SRCS "main.cpp" INCLUDE_DIRS "." REQUIRES dextrion_sdk)
+idf_component_register(SRCS "main.cpp" INCLUDE_DIRS "." REQUIRES dextrion_sdk heap)

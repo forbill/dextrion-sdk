@@ -10,14 +10,16 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 - Dependency-aware module lifecycle, deterministic startup and reverse shutdown.
 - Configure/start rollback when a module fails.
 - Explicit ServiceContext; no mandatory global service singletons.
-- ResourceManager with fixed-capacity claim records, per-profile limits, reserved capacity, owner-based release and usage snapshots.
+- ResourceManager with fixed-capacity claims, per-profile limits, reserved capacity, runtime memory budgets and owner-based release.
 - Declarative Waveshare ESP32-S3-Relay-1CH-U hardware/resource profile.
 - SDK identity/version API.
 
 ## Resource-aware architecture
-Each board profile declares silicon capabilities, physical memory, clock limits, onboard peripherals, pin reservations and allocatable peripheral budgets. Modules must reserve resources through `ServiceContext::resources` before initializing a driver. The manager rejects claims exceeding the active profile's available budget.
+Each board profile declares silicon capabilities, physical memory, clock limits, onboard peripherals, pin reservations and allocatable peripheral budgets. Modules reserve resources through `ServiceContext::resources` before initializing drivers. The manager rejects claims exceeding the active profile's available budget.
 
-Physical memory values are capacities, not promises of free heap. Runtime memory allocation must additionally use ESP-IDF heap capabilities and live free-heap checks. GPIO quantity budgets do not replace pin-level ownership: the GPIO Manager will validate exact pin numbers and board routing.
+Internal heap and PSRAM start fully reserved. Platform startup must update those limits from live ESP-IDF heap-capability readings, retaining a safety margin. Memory claims are accounting reservations: allocations must still use the correct heap capabilities and be freed normally. Physical memory capacities are never treated as free application memory.
+
+The Waveshare profile exposes only two confirmed user GPIOs for allocation and keeps the 3.3 V external-current budget locked until board consumption is measured. GPIO quantity budgets do not replace exact pin ownership; the GPIO Manager will validate pin numbers and board routing.
 
 ## Add to an ESP-IDF project
 In the consuming component manifest:
@@ -33,8 +35,8 @@ Select the Waveshare profile by including `dextrion/boards/waveshare/esp32_s3_re
 - Board profiles are opt-in and declarative; including one never initializes hardware.
 - Product logic and protocol drivers are separate modules.
 - No SolarLogger, Deye or Solarman-specific code belongs in this SDK.
-- ResourceManager is not thread-safe; make claims/releases from the application control task or protect it externally.
+- ResourceManager is fixed-capacity and not thread-safe; make claims/releases from the application control task or protect it externally.
 - Hardware profile values must be checked against the exact board/module revision. ESP-IDF builds and hardware validation remain required before production use.
 
 ## Planned services
-GPIO pin ownership, Wi-Fi/network, MQTT, HTTP, OTA, storage, diagnostics, command registry and runtime memory monitoring.
+GPIO pin ownership, Wi-Fi/network, MQTT, HTTP, OTA, storage, diagnostics, command registry, task stack enforcement and runtime power measurement.

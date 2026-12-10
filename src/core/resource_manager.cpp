@@ -1,26 +1,38 @@
 #include "dextrion/core/resource_manager.hpp"
 #include <cstring>
 namespace dextrion {
-ResourceManager::ResourceManager(const ResourceLimit* limits,std::size_t count) noexcept
-    :limits_(limits),limit_count_(count){}
+ResourceManager::ResourceManager(const ResourceLimit* limits,std::size_t count) noexcept {
+    if(!limits)return;
+    limit_count_=count<kMaxResourceKinds?count:kMaxResourceKinds;
+    for(std::size_t i=0;i<limit_count_;++i)limits_[i]=limits[i];
+}
 const ResourceLimit* ResourceManager::find_limit(ResourceKind kind)const noexcept{
-    if(!limits_)return nullptr;
     for(std::size_t i=0;i<limit_count_;++i)if(limits_[i].kind==kind)return &limits_[i];
     return nullptr;
 }
-std::uint16_t ResourceManager::used(ResourceKind kind)const noexcept{
-    std::uint32_t total=0;
+std::uint32_t ResourceManager::used(ResourceKind kind)const noexcept{
+    std::uint64_t total=0;
     for(const auto&c:claims_)if(c.active&&c.kind==kind)total+=c.amount;
-    return total>65535U?65535U:static_cast<std::uint16_t>(total);
+    return total>UINT32_MAX?UINT32_MAX:static_cast<std::uint32_t>(total);
 }
-Status ResourceManager::claim(ResourceKind kind,std::uint16_t amount,const char*owner)noexcept{
+Status ResourceManager::update_limit(ResourceKind kind,std::uint32_t capacity,std::uint32_t reserved)noexcept{
+    if(reserved>capacity)return Status::failure(Error::InvalidArgument,"reserved resource exceeds capacity");
+    for(std::size_t i=0;i<limit_count_;++i)if(limits_[i].kind==kind){
+        const auto allocatable=capacity-reserved;
+        if(used(kind)>allocatable)return Status::failure(Error::ResourceLimitExceeded,"new limit is below existing reservations");
+        limits_[i].capacity=capacity;limits_[i].reserved=reserved;
+        return Status::success();
+    }
+    return Status::failure(Error::InvalidArgument,"resource is not defined by the active profile");
+}
+Status ResourceManager::claim(ResourceKind kind,std::uint32_t amount,const char*owner)noexcept{
     if(!owner||!*owner||std::strlen(owner)>=24||amount==0)
         return Status::failure(Error::InvalidArgument,"invalid resource claim");
     const auto*limit=find_limit(kind);
     if(!limit||limit->reserved>limit->capacity)
         return Status::failure(Error::InvalidArgument,"resource is not defined by the active profile");
     const auto current=used(kind);
-    const auto allocatable=static_cast<std::uint16_t>(limit->capacity-limit->reserved);
+    const auto allocatable=limit->capacity-limit->reserved;
     if(amount>allocatable||current>allocatable-amount)
         return Status::failure(Error::ResourceLimitExceeded,"resource budget exceeded");
     for(auto&c:claims_)if(!c.active){
@@ -50,10 +62,8 @@ ResourceUsage ResourceManager::usage(ResourceKind kind)const noexcept{
     const auto*limit=find_limit(kind);
     if(!limit)return{kind,0,0,0,0};
     const auto current=used(kind);
-    const std::uint16_t allocatable=limit->reserved<=limit->capacity
-        ?static_cast<std::uint16_t>(limit->capacity-limit->reserved):std::uint16_t{0};
-    const std::uint16_t free=current>=allocatable
-        ?std::uint16_t{0}:static_cast<std::uint16_t>(allocatable-current);
+    const auto allocatable=limit->reserved<=limit->capacity?limit->capacity-limit->reserved:0U;
+    const auto free=current>=allocatable?0U:allocatable-current;
     return{kind,limit->capacity,limit->reserved,current,free};
 }
 }

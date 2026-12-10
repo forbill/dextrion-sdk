@@ -13,3 +13,7 @@ add_executable(lifecycle_resource_test
 target_include_directories(lifecycle_resource_test PRIVATE ../include)
 target_compile_features(lifecycle_resource_test PRIVATE cxx_std_17)
 add_test(NAME lifecycle_resource_test COMMAND lifecycle_resource_test)
+add_executable(board_profile_test board_profile_test.cpp ../src/core/resource_manager.cpp)
+target_include_directories(board_profile_test PRIVATE ../include)
+target_compile_features(board_profile_test PRIVATE cxx_std_17)
+add_test(NAME board_profile_test COMMAND board_profile_test)
