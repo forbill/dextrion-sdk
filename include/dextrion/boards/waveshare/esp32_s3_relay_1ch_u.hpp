@@ -9,6 +9,7 @@ inline constexpr char kBoardId[]="waveshare_esp32_s3_relay_1ch_u";
 inline constexpr char kManufacturer[]="Waveshare";
 inline constexpr char kModel[]="ESP32-S3-Relay-1CH-U";
 inline constexpr char kIdfTarget[]="esp32s3";
+inline constexpr std::uint8_t kSocGpioCount=45;
 inline constexpr std::uint32_t kFlashBytes=16U*1024U*1024U;
 inline constexpr std::uint32_t kPsramBytes=8U*1024U*1024U; // ESP32-S3R8 / N16R8
 inline constexpr std::uint32_t kInternalSramBytes=512U*1024U; // SoC physical SRAM, not free heap
@@ -48,18 +49,20 @@ inline constexpr bool kRelayNormallyOpen=true;
 inline constexpr bool kRelayActiveLevelVerified=false;
 }
 
-// Counts are silicon capabilities; reserved counts are removed before modules can claim.
-// GPIO count is a silicon-wide count, not a promise that every remaining pin is routed to a connector.
+// Limits are board-usable resources, not just raw SoC peripheral counts.
+// Only GPIO1/GPIO2 are counted as user-allocatable until all expansion-header
+// signal routing is confirmed. 3V3 load budget is fully reserved until measured.
 inline constexpr ResourceLimit kResourceLimits[] = {
-    {ResourceKind::Gpio,45,15},       // includes BOOT, USB, RS485, RTC, relay and internal pins
-    {ResourceKind::Uart,3,1},         // UART1 is wired to onboard RS485
-    {ResourceKind::I2c,2,1},           // one controller used by onboard RTC
-    {ResourceKind::Spi,2,0},          // two general-purpose SPI controllers
+    {ResourceKind::Gpio,2,0},
+    {ResourceKind::Uart,3,1},              // UART1 is wired to onboard RS485
+    {ResourceKind::I2c,2,1},                // one controller used by onboard RTC
+    {ResourceKind::Spi,2,0},                // two general-purpose SPI controllers
     {ResourceKind::LedcChannel,8,0},
     {ResourceKind::McpwmUnit,2,0},
     {ResourceKind::TwaiController,1,0},
     {ResourceKind::I2sPort,2,0},
-    {ResourceKind::AdcUnit,2,0}
+    {ResourceKind::AdcUnit,2,0},
+    {ResourceKind::Power3v3MilliAmps,2000,2000} // no external current budget until board load is measured
 };
 inline constexpr std::size_t kResourceLimitCount=sizeof(kResourceLimits)/sizeof(kResourceLimits[0]);
 }

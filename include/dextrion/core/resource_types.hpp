@@ -3,7 +3,7 @@
 namespace dextrion {
 enum class ResourceKind : std::uint8_t {
     Gpio, Uart, I2c, Spi, LedcChannel, McpwmUnit, TwaiController,
-    I2sPort, AdcUnit, Count
+    I2sPort, AdcUnit, Power3v3MilliAmps, Count
 };
 struct ResourceLimit {
     ResourceKind kind;
