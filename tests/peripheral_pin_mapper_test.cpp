@@ -27,10 +27,10 @@ int main(){
  assert(resources.release_owner("uart-module"));
  assert(mapper.claim_i2c(4,5,"i2c-module"));
  assert(!mapper.claim_spi(4,5,6,7,"spi-module")); // shared pins are already owned by I2C
- assert(pins.release_owner("i2c-module"));assert(resources.release_owner("i2c-module"));
+ mapper.release_owner("i2c-module");assert(!pins.is_claimed(4));assert(resources.usage(ResourceKind::I2c).used==0);
  assert(mapper.claim_spi(4,5,6,7,"spi-module"));
  assert(resources.usage(ResourceKind::Spi).used==1);
- assert(pins.release_owner("spi-module"));assert(resources.release_owner("spi-module"));
+ mapper.release_owner("spi-module");assert(!pins.is_claimed(4));assert(resources.usage(ResourceKind::Spi).used==0);
  assert(!pins.claim_peripheral(6,PinFunction::Uart,PeripheralSignal::UartTx,"unsupported"));
  return 0;
 }
