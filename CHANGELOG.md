@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+- Added discoverable command metadata through CommandRegistry::get_methods().
+- Added Action/Read method kinds and descriptions; relay metadata is on/off/toggle/state.
+- Added generic handler metadata registration with static-lifetime, allocation-free views.
 ## 0.10.0
 - Added a shared fixed-capacity CommandRegistry for logical device commands.
 - Added relay commands on/off/toggle/state with a typed commanded-state result; state is read-only.

@@ -6,7 +6,7 @@
 namespace dextrion {
 inline constexpr const char* kSdkName = "DEXTRION SDK";
 inline constexpr std::uint32_t kSdkVersionMajor = 0;
-inline constexpr std::uint32_t kSdkVersionMinor = 10;
+inline constexpr std::uint32_t kSdkVersionMinor = 11;
 inline constexpr std::uint32_t kSdkVersionPatch = 0;
 struct SdkInfo {
     const char* name;

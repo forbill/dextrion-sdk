@@ -1,5 +1,5 @@
 name: dextrion_sdk
-version: "0.10.0"
+version: "0.11.0"
 description: "Modular, hardware-independent IoT SDK for ESP-IDF"
 url: "https://github.com/forbill/dextrion-sdk"
 repository: "https://github.com/forbill/dextrion-sdk"

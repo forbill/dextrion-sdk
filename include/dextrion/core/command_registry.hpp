@@ -16,6 +16,17 @@ struct CommandResult {
     constexpr explicit operator bool() const noexcept { return static_cast<bool>(status); }
 };
 
+enum class CommandMethodKind : unsigned char {
+    Action,
+    Read
+};
+
+struct CommandMethod {
+    const char* name{nullptr};
+    CommandMethodKind kind{CommandMethodKind::Action};
+    const char* description{nullptr};
+};
+
 class CommandRegistry {
 public:
     static constexpr std::size_t kMaxDevices = 16;
@@ -24,14 +35,31 @@ public:
     using Handler = Status (*)(void* context, const char* command,
                                CommandResult& result) noexcept;
 
+    // Metadata and its strings must have static lifetime (normally constexpr arrays).
     Status register_handler(const char* device_id, Handler handler,
                             void* context) noexcept {
-        if (!device_id || !*device_id || !handler) {
+        return register_handler(device_id, handler, context, nullptr, 0);
+    }
+
+    Status register_handler(const char* device_id, Handler handler, void* context,
+                            const CommandMethod* methods,
+                            std::size_t method_count) noexcept {
+        if (!device_id || !*device_id || !handler || (method_count > 0 && !methods)) {
             return Status::failure(Error::InvalidArgument, "invalid command handler registration");
         }
         const auto length = std::strlen(device_id);
         if (length >= kDeviceIdCapacity) {
             return Status::failure(Error::InvalidArgument, "command device id is too long");
+        }
+        for (std::size_t i = 0; i < method_count; ++i) {
+            if (!methods[i].name || !*methods[i].name || !methods[i].description) {
+                return Status::failure(Error::InvalidArgument, "invalid command method metadata");
+            }
+            for (std::size_t j = 0; j < i; ++j) {
+                if (std::strcmp(methods[i].name, methods[j].name) == 0) {
+                    return Status::failure(Error::InvalidArgument, "duplicate command method name");
+                }
+            }
         }
         for (std::size_t i = 0; i < count_; ++i) {
             if (std::strcmp(entries_[i].device_id.data(), device_id) == 0) {
@@ -46,11 +74,20 @@ public:
         std::memcpy(entry.device_id.data(), device_id, length + 1);
         entry.handler = handler;
         entry.context = context;
+        entry.methods = methods;
+        entry.method_count = method_count;
         return Status::success();
     }
 
     Status register_relay(RelayDriver& relay) noexcept {
-        return register_handler(relay.id(), &CommandRegistry::dispatch_relay, &relay);
+        static constexpr CommandMethod kRelayMethods[] = {
+            {"on", CommandMethodKind::Action, "Turn the relay on"},
+            {"off", CommandMethodKind::Action, "Turn the relay off"},
+            {"toggle", CommandMethodKind::Action, "Toggle the relay output"},
+            {"state", CommandMethodKind::Read, "Read the commanded relay state"},
+        };
+        return register_handler(relay.id(), &CommandRegistry::dispatch_relay, &relay,
+                                kRelayMethods, sizeof(kRelayMethods) / sizeof(kRelayMethods[0]));
     }
 
     CommandResult execute(const char* device_id, const char* command) const noexcept {
@@ -72,6 +109,25 @@ public:
         return result;
     }
 
+    // Returns a borrowed view; the registry and registered metadata must outlive its use.
+    Status get_methods(const char* device_id, const CommandMethod*& methods,
+                       std::size_t& method_count) const noexcept {
+        methods = nullptr;
+        method_count = 0;
+        if (!device_id || !*device_id) {
+            return Status::failure(Error::InvalidArgument, "device id is required");
+        }
+        for (std::size_t i = 0; i < count_; ++i) {
+            const auto& entry = entries_[i];
+            if (std::strcmp(entry.device_id.data(), device_id) == 0) {
+                methods = entry.methods;
+                method_count = entry.method_count;
+                return Status::success();
+            }
+        }
+        return Status::failure(Error::DeviceNotFound, "command device is not registered");
+    }
+
     std::size_t size() const noexcept { return count_; }
 
 private:
@@ -79,6 +135,8 @@ private:
         std::array<char, kDeviceIdCapacity> device_id{};
         Handler handler{nullptr};
         void* context{nullptr};
+        const CommandMethod* methods{nullptr};
+        std::size_t method_count{0};
     };
 
     static Status dispatch_relay(void* context, const char* command,
