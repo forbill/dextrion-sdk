@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dextrion/services/resource_service.hpp"
+#include "dextrion/services/pin_service.hpp"
 #include "dextrion/services/gpio_hardware.hpp"
 #include "dextrion/core/result.hpp"
 
@@ -35,6 +36,7 @@ class IStorageService { public: virtual ~IStorageService() = default; };
 struct ServiceContext {
     ILogger* logger{nullptr};
     IGpioService* gpio{nullptr};
+    IPinService* pins{nullptr};
     IResourceService* resources{nullptr};
     INetworkService* network{nullptr};
     IMqttService* mqtt{nullptr};
