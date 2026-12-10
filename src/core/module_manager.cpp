@@ -7,6 +7,7 @@ Status stop_module(ServiceContext&services,IModule&module){
  // Preserve reservations if shutdown fails; hardware may still be active.
  if(!result)return result;
  if(services.gpio){const auto released=services.gpio->release_owner(module.name());if(!released)return released;}
+ if(services.pins){const auto released=services.pins->release_owner(module.name());if(!released)return released;}
  if(services.resources)services.resources->release_owner(module.name());
  return Status::success();
 }
