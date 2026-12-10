@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+- Add profile-driven ResourceManager with bounded claim table and resource budgets.
+- Expose resource service through ServiceContext.
+- Add ESP32-S3-Relay-1CH-U silicon memory, CPU and peripheral capability data.
+- Correct the Waveshare profile to list only confirmed connector GPIOs and onboard pin assignments.
+- Add a resource-claim demonstration to the board example.
+
 ## 0.3.0
 - Add Waveshare ESP32-S3-Relay-1CH-U board profile and pin/resource map.
 - Add an ESP-IDF example that selects the board profile without energizing the relay.
