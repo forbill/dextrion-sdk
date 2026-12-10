@@ -50,8 +50,10 @@ ResourceUsage ResourceManager::usage(ResourceKind kind)const noexcept{
     const auto*limit=find_limit(kind);
     if(!limit)return{kind,0,0,0,0};
     const auto current=used(kind);
-    const auto allocatable=limit->reserved<=limit->capacity?limit->capacity-limit->reserved:0;
-    const auto free=current>=allocatable?0:allocatable-current;
+    const std::uint16_t allocatable=limit->reserved<=limit->capacity
+        ?static_cast<std::uint16_t>(limit->capacity-limit->reserved):std::uint16_t{0};
+    const std::uint16_t free=current>=allocatable
+        ?std::uint16_t{0}:static_cast<std::uint16_t>(allocatable-current);
     return{kind,limit->capacity,limit->reserved,current,free};
 }
 }
