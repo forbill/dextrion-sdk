@@ -10,8 +10,8 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 - **Platform services:** GPIO, Network, MQTT, HTTP, OTA, Storage and Diagnostics adapters.
 - **Application modules:** device/product-specific behavior and protocol drivers.
 
-## GPIO ownership and hardware contract
-1. Construct GpioManager with the normalized board profile and an IGpioHardware implementation; inject it as ServiceContext::gpio.
+## Physical pin ownership\n1. Construct exactly one PinManager from the normalized board profile and inject it as ServiceContext::pins. GPIO and every peripheral service must share this instance.\n2. PinManager is the sole runtime authority for physical GPIO ownership. GPIO, UART, I2C, SPI, PWM, TWAI, I2S and other peripheral services claim pins with a PinFunction and module owner. Duplicate claims return PinAlreadyClaimed; requests are never silently ignored.\n3. Peripheral controller capacity (for example UART instances) is reserved separately through ResourceManager. Controller availability and physical pin ownership are independent checks.\n4. After successful module stop, ModuleManager releases remaining owner claims. If module stop or GPIO hardware reset fails, claims remain held.\n\n## GPIO ownership and hardware contract
+1. Construct GpioManager with the shared PinManager and an IGpioHardware implementation; inject it as ServiceContext::gpio.
 2. Modules configure a pin during configure() using configure_input(gpio, pull, module.name()) or configure_output(gpio, initial_level, module.name()).
 3. Output initial level is mandatory. The API intentionally has no default.
 4. Only pins explicitly marked allocatable with PinRole::User are accepted.
@@ -19,7 +19,7 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 6. On successful module stop(), owned pins are reset to input with pulls and interrupts disabled, then ownership is released. If reset fails, ownership remains held. If module stop() fails, ownership remains held.
 7. ESP-IDF implementation lives in a platform adapter and uses esp_driver_gpio; generic manager and hardware interface do not include ESP-IDF headers.
 
-GpioManager uses a fixed claim table and is not thread-safe. Claims/releases must be serialized by the application control task or protected externally.
+PinManager and GpioManager use fixed-size tables and are not thread-safe. Claims/releases must be serialized by the application control task or protected externally.
 
 ## Resource allocation contract
 1. The application selects one board profile and normalizes it.
