@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## 0.8.0\n- Added shared PinManager as the single runtime authority for physical GPIO ownership.\n- Added PinFunction claims for GPIO and peripheral signal roles.\n- Routed GpioManager claims through PinManager; failed hardware configuration rolls back its claim.\n- Added ServiceContext::pins and lifecycle cleanup for peripheral pin claims after successful module shutdown.\n- Kept peripheral controller budgets separate from physical pin ownership.
 
 ## 0.7.0
 - Added IGpioHardware abstraction and ESP-IDF 6.x GPIO adapter using esp_driver_gpio.
