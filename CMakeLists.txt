@@ -13,11 +13,16 @@ set(DEXTRION_SDK_REQUIRES freertos esp_common)
 # Keep the base runtime independent from the ESP-IDF GPIO driver.
 if(CONFIG_DEXTRION_ENABLE_ESP_IDF_GPIO)
     list(APPEND DEXTRION_SDK_SOURCES "src/platform/esp_idf_gpio_hardware.cpp")
-    list(APPEND DEXTRION_SDK_REQUIRES esp_driver_gpio)
+    idf_component_register(
+        SRCS ${DEXTRION_SDK_SOURCES}
+        INCLUDE_DIRS "include"
+        REQUIRES ${DEXTRION_SDK_REQUIRES}
+        PRIV_REQUIRES esp_driver_gpio
+    )
+else()
+    idf_component_register(
+        SRCS ${DEXTRION_SDK_SOURCES}
+        INCLUDE_DIRS "include"
+        REQUIRES ${DEXTRION_SDK_REQUIRES}
+    )
 endif()
-
-idf_component_register(
-    SRCS ${DEXTRION_SDK_SOURCES}
-    INCLUDE_DIRS "include"
-    REQUIRES ${DEXTRION_SDK_REQUIRES}
-)
