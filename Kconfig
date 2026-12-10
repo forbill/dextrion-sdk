@@ -1,0 +1,10 @@
+menu "Dextrion SDK"
+
+config DEXTRION_ENABLE_ESP_IDF_GPIO
+    bool "Build the ESP-IDF GPIO hardware adapter"
+    default n
+    help
+        Adds the ESP-IDF GPIO adapter and its esp_driver_gpio dependency.
+        Leave disabled for applications that do not use GPIO.
+
+endmenu
