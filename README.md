@@ -4,7 +4,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (dextrion_sdk)  
-**Current version:** 0.9.1
+**Current version:** 0.9.3
 
 ## Implemented foundation
 
@@ -75,6 +75,6 @@ relay.toggle();
 auto state = relay.state();
 ```
 
-The board profile stores relay active polarity as `Unknown`, `Low`, or `High`. `RelayDriver::begin()` refuses to configure the output while polarity is `Unknown`, returning `ConfigurationIncomplete` without touching the relay GPIO. `state()` reports the last commanded output state; it is not contact feedback unless a feedback input is added to the board definition and driver. `inverse` is available as an alias for `toggle`.
+The board profile stores relay active polarity as `Unknown`, `Low`, or `High`. `RelayDriver::begin()` refuses to configure the output while polarity is `Unknown`, returning `ConfigurationIncomplete` without touching the relay GPIO. `state()` reports the last commanded output state; it is not contact feedback unless a feedback input is added to the board definition and driver. `toggle()` is the single supported toggle command; no `inverse` alias is provided.
 
 Onboard device pins are reserved from normal user GPIO allocation. `PinManager` grants access only when a registered logical device claims its exact mapped pin.

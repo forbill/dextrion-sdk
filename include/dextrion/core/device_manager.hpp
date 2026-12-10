@@ -49,7 +49,6 @@ public:
  Status on() noexcept{return driver_?driver_->on():missing();}
  Status off() noexcept{return driver_?driver_->off():missing();}
  Status toggle() noexcept{return driver_?driver_->toggle():missing();}
- Status inverse() noexcept{return toggle();}
  RelayStatus state()const noexcept{return driver_?driver_->state():RelayStatus{};}
 private: static Status missing()noexcept{return Status::failure(Error::DeviceNotFound,"relay device is not registered");} RelayDriver* driver_;
 };
@@ -70,3 +69,4 @@ public:
 private: std::array<RelayDriver*,kMaxRelays> relays_{};std::size_t count_{0};
 };
 }
+
