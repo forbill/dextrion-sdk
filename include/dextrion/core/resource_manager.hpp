@@ -3,12 +3,14 @@
 #include <cstddef>
 #include <cstdint>
 #include "dextrion/services/resource_service.hpp"
+#include "dextrion/core/board_profile.hpp"
 namespace dextrion {
 class ResourceManager final : public IResourceService {
 public:
     static constexpr std::size_t kMaxClaims = 64;
     static constexpr std::size_t kMaxResourceKinds = 16;
     ResourceManager(const ResourceLimit* limits, std::size_t count) noexcept;
+    explicit ResourceManager(const BoardProfile& profile) noexcept : ResourceManager(profile.resource_limits(),profile.resource_limit_count()) {}
     Status update_limit(ResourceKind kind, std::uint32_t capacity, std::uint32_t reserved) noexcept;
     Status claim(ResourceKind kind, std::uint32_t amount, const char* owner) noexcept override;
     Status release(ResourceKind kind, const char* owner) noexcept override;
