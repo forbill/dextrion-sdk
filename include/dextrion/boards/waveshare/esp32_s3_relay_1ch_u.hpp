@@ -70,8 +70,9 @@ class Profile : public IBoardProfile {
 public:
     Status configure(BoardProfileBuilder& b) const noexcept override {
         b.identity(kBoardId,kManufacturer,kModel,kIdfTarget)
-         // GPIO numbers span 0..48; kSocGpioCount remains the silicon GPIO count.
-         .soc(49,kCpuCores,kCpuMaxMhz,kHasWifi,kHasBluetoothLe)
+         // The SoC exposes 45 GPIOs whose numeric indices span 0..48.
+         .soc(kSocGpioCount,kCpuCores,kCpuMaxMhz,kHasWifi,kHasBluetoothLe)
+         .gpio_index_limit(49)
          .memory(kFlashBytes,kInternalSramBytes,kRtcSramBytes,kPsramBytes)
          .electrical(kBoardSupplyMilliVolts,kRegulator3v3MaxMilliAmps)
          .add_pin(pins::kRelay1,PinRole::OnboardPeripheral,false,"relay CH1")
