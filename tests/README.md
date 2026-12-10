@@ -1,12 +1,18 @@
 # Tests
 
-Lifecycle test coverage to add before 1.0:
-- registration validation and duplicate names;
-- missing dependency and dependency cycle detection;
-- deterministic topological ordering;
-- configure/start sequencing;
-- rollback after configure/start failures;
-- reverse dependency shutdown;
-- health/state reporting.
+## Host tests
 
-Hardware integration tests must document the board, wiring, ESP-IDF version and expected serial/log output.
+The platform-independent core can be tested without ESP-IDF:
+
+    cmake -S tests -B build-tests
+    cmake --build build-tests
+    ctest --test-dir build-tests --output-on-failure
+
+Tests cover:
+- available-capacity calculation and over-budget rejection;
+- owner-based resource release;
+- fully reserved 3.3 V current budget;
+- automatic release after successful module cleanup and startup rollback;
+- retaining resource claims when a module's stop operation fails.
+
+ESP-IDF integration and hardware validation remain separate release gates.

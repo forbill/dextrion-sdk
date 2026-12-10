@@ -2,12 +2,11 @@
 #include <cstring>
 namespace dextrion {
 namespace {
-void release_module_resources(ServiceContext&services,IModule&module){
-    if(services.resources)services.resources->release_owner(module.name());
-}
 Status stop_module(ServiceContext&services,IModule&module){
     const auto result=module.stop(services);
-    release_module_resources(services,module);
+    // Keep claims if stop fails: another module must not take over hardware
+    // whose previous owner may still have an active driver.
+    if(result&&services.resources)services.resources->release_owner(module.name());
     return result;
 }
 }
