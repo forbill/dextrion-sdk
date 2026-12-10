@@ -2,6 +2,8 @@
 
 #include "dextrion/services/resource_service.hpp"
 #include "dextrion/services/pin_service.hpp"
+#include "dextrion/services/peripheral_services.hpp"
+#include "dextrion/core/peripheral_pin_mapper.hpp"
 #include "dextrion/services/gpio_hardware.hpp"
 #include "dextrion/core/result.hpp"
 
@@ -37,6 +39,10 @@ struct ServiceContext {
     ILogger* logger{nullptr};
     IGpioService* gpio{nullptr};
     IPinService* pins{nullptr};
+    IPeripheralPinMapper* peripheral_pins{nullptr};
+    IUartService* uart{nullptr};
+    II2cService* i2c{nullptr};
+    ISpiService* spi{nullptr};
     IResourceService* resources{nullptr};
     INetworkService* network{nullptr};
     IMqttService* mqtt{nullptr};
