@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.11.1
+- Added bounded device enumeration via CommandRegistry::get_devices().
 ## 0.11.0
 - Added discoverable command metadata through CommandRegistry::get_methods().
 - Added Action/Read method kinds and descriptions; relay metadata is on/off/toggle/state.
