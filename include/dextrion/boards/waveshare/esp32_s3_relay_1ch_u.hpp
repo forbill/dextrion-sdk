@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "dextrion/core/resource_types.hpp"
+#include "dextrion/core/board_profile.hpp"
 
 // Declarative hardware profile. It does not initialize peripherals.
 namespace dextrion::boards::waveshare::esp32_s3_relay_1ch_u {
@@ -64,4 +65,43 @@ inline constexpr ResourceLimit kResourceLimits[] = {
     {ResourceKind::PsramHeapBytes,kPsramBytes,kPsramBytes}
 };
 inline constexpr std::size_t kResourceLimitCount=sizeof(kResourceLimits)/sizeof(kResourceLimits[0]);
+
+class Profile : public IBoardProfile {
+public:
+    Status configure(BoardProfileBuilder& b) const noexcept override {
+        b.identity(kBoardId,kManufacturer,kModel,kIdfTarget)
+         // GPIO numbers span 0..48; kSocGpioCount remains the silicon GPIO count.
+         .soc(49,kCpuCores,kCpuMaxMhz,kHasWifi,kHasBluetoothLe)
+         .memory(kFlashBytes,kInternalSramBytes,kRtcSramBytes,kPsramBytes)
+         .electrical(kBoardSupplyMilliVolts,kRegulator3v3MaxMilliAmps)
+         .add_pin(pins::kRelay1,PinRole::OnboardPeripheral,false,"relay CH1")
+         .add_pin(pins::kRs485Tx,PinRole::OnboardPeripheral,false,"RS485 TX")
+         .add_pin(pins::kRs485Rx,PinRole::OnboardPeripheral,false,"RS485 RX")
+         .add_pin(pins::kRs485Direction,PinRole::OnboardPeripheral,false,"RS485 DE")
+         .add_pin(pins::kRtcScl,PinRole::OnboardPeripheral,false,"RTC SCL")
+         .add_pin(pins::kRtcSda,PinRole::OnboardPeripheral,false,"RTC SDA")
+         .add_pin(pins::kRtcInterrupt,PinRole::OnboardPeripheral,false,"RTC INT")
+         .add_pin(pins::kUsbDm,PinRole::Usb,false,"USB D-")
+         .add_pin(pins::kUsbDp,PinRole::Usb,false,"USB D+")
+         .add_pin(pins::kBootButton,PinRole::BootStrap,false,"BOOT")
+         .add_pin(pins::kSh1Gpio1,PinRole::User,true,"SH1 GPIO1")
+         .add_pin(pins::kSh1Gpio2,PinRole::User,true,"SH1 GPIO2")
+         .resource(ResourceKind::Gpio,45,43)
+         .resource(ResourceKind::Uart,3,1)
+         .resource(ResourceKind::I2c,2,1)
+         .resource(ResourceKind::Spi,2,2)
+         .resource(ResourceKind::LedcChannel,8,6)
+         .resource(ResourceKind::McpwmUnit,2,2)
+         .resource(ResourceKind::TwaiController,1,1)
+         .resource(ResourceKind::I2sPort,2,2)
+         .resource(ResourceKind::AdcUnit,2,1)
+         .resource(ResourceKind::Power3v3MilliAmps,2000,2000)
+         .resource(ResourceKind::InternalHeapBytes,kInternalSramBytes,kInternalSramBytes)
+         .resource(ResourceKind::PsramHeapBytes,kPsramBytes,kPsramBytes);
+        return Status::success();
+    }
+};
+inline Status make_profile(BoardProfile& output) noexcept {
+    return load_board_profile(Profile{},output);
+}
 }
