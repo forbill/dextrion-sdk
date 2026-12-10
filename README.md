@@ -47,12 +47,17 @@ dependencies:
     version: "^0.9.0"
 ```
 
-UART/I2C/SPI/PWM drivers must claim their physical signal pins through the same PinManager injected as `ServiceContext::pins`. Peripheral controller budgets are still reserved separately through ResourceManager.\n\n## Boundaries
+UART/I2C/SPI services use the shared `PeripheralPinMapper` and PinManager. Controller budgets are reserved separately through ResourceManager.
+
+## Boundaries
 - Board profiles are opt-in and declarative; including one never initializes hardware.
 - Product logic and protocol drivers are separate modules.
 - No SolarLogger, Deye or Solarman-specific code belongs in this SDK.
 - ResourceManager and GpioManager use fixed-capacity tables and are not thread-safe; serialize claims/releases through the application control task or protect them externally.
 - Hardware profile values must be checked against the exact board/module revision. ESP-IDF builds and hardware validation remain required before production use.
 
-## Planned services
-- BoardProfile contains explicit, validated peripheral signal routes; unsupported mappings are rejected.\n- PeripheralPinMapper atomically reserves UART, I2C and SPI signal pins plus controller budgets.\n- Added platform service contracts for UART, I2C and SPI; hardware-specific adapters remain platform work.\n\n## Peripheral pin mapping\nAdd only verified routes to a board profile with `add_route(gpio, PinFunction::Uart, PeripheralSignal::UartTx)`. Use `PeripheralPinMapper` to claim complete signal sets. The Waveshare profile deliberately defines no external UART/I2C/SPI routes because the available connector routing has not been verified.
+## Peripheral pin mapping
+Board profiles declare explicit signal routes with `add_route(gpio, PinFunction::Uart, PeripheralSignal::UartTx)`. `PeripheralPinMapper` atomically reserves complete UART, I2C or SPI signal sets and the corresponding controller budget. The Waveshare profile deliberately defines no external UART/I2C/SPI routes because the connector routing has not been verified. UART/I2C/SPI service interfaces are platform contracts; ESP-IDF hardware adapters are not implemented yet.
+
+## Peripheral pin mapping
+Add only verified routes to a board profile with `add_route(gpio, PinFunction::Uart, PeripheralSignal::UartTx)`. Use `PeripheralPinMapper` to claim complete signal sets. The Waveshare profile deliberately defines no external UART/I2C/SPI routes because the available connector routing has not been verified.
