@@ -1,4 +1,11 @@
-# Changelog\n\n## 0.9.0\n- Added explicit peripheral signal routes to BoardProfile and validation of route targets.\n- Added transactional UART, I2C and SPI pin/controller reservations through PeripheralPinMapper.\n- Added platform-neutral UART/I2C/SPI service contracts and ServiceContext references.\n- Kept Waveshare external peripheral routes unassigned until verified.\n\n## 0.8.0\n- Added shared PinManager as the single runtime authority for physical GPIO ownership.\n- Added PinFunction claims for GPIO and peripheral signal roles.\n- Routed GpioManager claims through PinManager; failed hardware configuration rolls back its claim.\n- Added ServiceContext::pins and lifecycle cleanup for peripheral pin claims after successful module shutdown.\n- Kept peripheral controller budgets separate from physical pin ownership.
+# Changelog
+
+## 0.10.0
+- Added a shared fixed-capacity CommandRegistry for logical device commands.
+- Added relay commands on/off/toggle/state with a typed commanded-state result; state is read-only.
+- Exposed the registry through ServiceContext for shared use by modules and transport adapters.
+
+\n\n## 0.9.0\n- Added explicit peripheral signal routes to BoardProfile and validation of route targets.\n- Added transactional UART, I2C and SPI pin/controller reservations through PeripheralPinMapper.\n- Added platform-neutral UART/I2C/SPI service contracts and ServiceContext references.\n- Kept Waveshare external peripheral routes unassigned until verified.\n\n## 0.8.0\n- Added shared PinManager as the single runtime authority for physical GPIO ownership.\n- Added PinFunction claims for GPIO and peripheral signal roles.\n- Routed GpioManager claims through PinManager; failed hardware configuration rolls back its claim.\n- Added ServiceContext::pins and lifecycle cleanup for peripheral pin claims after successful module shutdown.\n- Kept peripheral controller budgets separate from physical pin ownership.
 
 ## 0.7.0
 - Added IGpioHardware abstraction and ESP-IDF 6.x GPIO adapter using esp_driver_gpio.

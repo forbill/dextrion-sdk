@@ -10,6 +10,7 @@
 namespace dextrion {
 
 class DeviceManager;
+class CommandRegistry;
 
 enum class GpioMode : unsigned char { Input, Output, OpenDrain, Analog, Peripheral };
 
@@ -43,6 +44,7 @@ struct ServiceContext {
     ILogger* logger{nullptr};
     IGpioService* gpio{nullptr};
     DeviceManager* devices{nullptr};
+    CommandRegistry* commands{nullptr};
     IPinService* pins{nullptr};
     IPeripheralPinMapper* peripheral_pins{nullptr};
     IUartService* uart{nullptr};

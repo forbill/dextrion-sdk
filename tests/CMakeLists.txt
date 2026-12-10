@@ -32,3 +32,8 @@ add_executable(device_manager_test device_manager_test.cpp)
 target_include_directories(device_manager_test PRIVATE ../include)
 target_compile_features(device_manager_test PRIVATE cxx_std_17)
 add_test(NAME device_manager_test COMMAND device_manager_test)
+
+add_executable(command_registry_test command_registry_test.cpp)
+target_include_directories(command_registry_test PRIVATE ../include)
+target_compile_features(command_registry_test PRIVATE cxx_std_17)
+add_test(NAME command_registry_test COMMAND command_registry_test)

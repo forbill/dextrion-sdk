@@ -4,7 +4,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (dextrion_sdk)  
-**Current version:** 0.9.4
+**Current version:** 0.10.0
 
 ## Implemented foundation
 
@@ -82,3 +82,18 @@ Onboard device pins are reserved from normal user GPIO allocation. `PinManager` 
 ### Waveshare ESP32-S3-Relay-1CH-U relay polarity
 
 The onboard `relay_1` is mapped to GPIO47. The board profile uses `RelayActiveLevel::High` (HIGH=ON, LOW=OFF), based on a hardware-tested configuration for this board: https://github.com/sitnikov/dtsu666-victron-meter-emulator. Relay contacts must be wired and protected according to the board manufacturer instructions; never switch an unknown or energized load during bring-up.
+
+## Unified command registry
+
+CommandRegistry is the shared execution entry point for transports such as Web API and MQTT. Register a logical device once; transports pass the device id and command name to execute() and consume the same typed result.
+
+~~~cpp
+dextrion::CommandRegistry commands;
+commands.register_relay(relay);
+auto result = commands.execute("relay_1", "toggle");
+if (result) {
+    // result.has_state and result.state contain the commanded state
+}
+~~~
+
+Relay commands are on, off, toggle, and read-only state. Unknown names (including inverse) return CommandNotFound. The registry uses fixed-capacity storage and copies registered device ids. It is not thread-safe; serialize command registration/execution with the application control task or protect it externally. ServiceContext::commands exposes the same registry to modules and future transport adapters. This SDK layer does not itself start an HTTP server or MQTT client.

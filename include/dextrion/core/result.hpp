@@ -4,7 +4,7 @@ namespace dextrion {
 enum class Error : std::uint8_t {
  Ok=0,InvalidArgument,DuplicateModule,MissingDependency,DependencyCycle,InvalidState,ConfigureFailed,StartFailed,StopFailed,
  ResourceLimitExceeded,ResourceClaimTableFull,ResourceNotClaimed,PinUnavailable,PinAlreadyClaimed,PinNotClaimed,PinClaimTableFull,
- GpioHardwareFailure,PinRouteUnavailable,DeviceNotFound,DeviceAlreadyRegistered,DeviceNotReady,ConfigurationIncomplete
+ GpioHardwareFailure,PinRouteUnavailable,DeviceNotFound,DeviceAlreadyRegistered,DeviceNotReady,ConfigurationIncomplete,CommandNotFound
 };
 struct Status {
  Error error{Error::Ok};const char* message{"ok"};
