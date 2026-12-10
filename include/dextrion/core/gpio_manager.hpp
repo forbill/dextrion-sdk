@@ -16,7 +16,7 @@ public:
  const char* owner(int gpio) const noexcept;
 private:
  struct Claim { int gpio{-1}; GpioMode mode{GpioMode::Input}; std::array<char,24> owner{}; bool active{false}; };
- const BoardProfile& profile_;
+ BoardProfile profile_;
  std::array<Claim,kMaxClaims> claims_{};
 };
 }
