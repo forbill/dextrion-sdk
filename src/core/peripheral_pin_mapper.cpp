@@ -14,5 +14,5 @@ Status PeripheralPinMapper::claim(Kind k,ResourceKind resource,const int*gpios,c
 Status PeripheralPinMapper::claim_uart(int tx,int rx,const char*owner)noexcept{const int p[]={tx,rx};const PeripheralSignal s[]={PeripheralSignal::UartTx,PeripheralSignal::UartRx};return claim(Kind::Uart,ResourceKind::Uart,p,s,2,owner);}
 Status PeripheralPinMapper::claim_i2c(int sda,int scl,const char*owner)noexcept{const int p[]={sda,scl};const PeripheralSignal s[]={PeripheralSignal::I2cSda,PeripheralSignal::I2cScl};return claim(Kind::I2c,ResourceKind::I2c,p,s,2,owner);}
 Status PeripheralPinMapper::claim_spi(int mosi,int miso,int clock,int cs,const char*owner)noexcept{const int p[]={mosi,miso,clock,cs};const PeripheralSignal s[]={PeripheralSignal::SpiMosi,PeripheralSignal::SpiMiso,PeripheralSignal::SpiClock,PeripheralSignal::SpiChipSelect};return claim(Kind::Spi,ResourceKind::Spi,p,s,4,owner);}
-void PeripheralPinMapper::release_owner(const char*owner)noexcept{if(!owner||!*owner)return;for(auto&e:entries_)if(e.active&&std::strcmp(e.owner.data(),owner)==0){e.active=false;e.owner[0]=0;}}
+void PeripheralPinMapper::release_owner(const char*owner)noexcept{if(!owner||!*owner)return;(void)pins_.release_owner(owner);(void)resources_.release_owner(owner);for(auto&e:entries_)if(e.active&&std::strcmp(e.owner.data(),owner)==0){e.active=false;e.owner[0]=0;}}
 }
