@@ -23,7 +23,8 @@ class MyBoard final : public dextrion::IBoardProfile {
 public:
     dextrion::Status configure(dextrion::BoardProfileBuilder& b) const noexcept override {
         b.identity("my_board", "Maker", "Controller Rev A", "esp32s3")
-         .soc(49, 2, 240, true, true)
+         .soc(45, 2, 240, true, true)
+         .gpio_index_limit(49)
          .memory(8*1024*1024, 512*1024, 16*1024, 8*1024*1024)
          .electrical(5000, 1000)
          .add_pin(4, dextrion::PinRole::User, true, "header GPIO")
