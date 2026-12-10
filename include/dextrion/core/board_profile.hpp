@@ -17,7 +17,7 @@ struct BoardPin {
 };
 struct BoardIdentity { const char* id{"custom"}; const char* manufacturer{"unknown"}; const char* model{"unknown"}; const char* idf_target{"unknown"}; };
 struct SocCapabilities {
-    std::uint8_t gpio_count{0}, cpu_cores{0};
+    std::uint8_t gpio_count{0}, gpio_index_limit{0}, cpu_cores{0};
     std::uint16_t cpu_max_mhz{0};
     bool wifi{false}, bluetooth_le{false};
 };
@@ -56,8 +56,9 @@ public:
         profile_.identity={id,manufacturer,model,idf_target}; return *this;
     }
     BoardProfileBuilder& soc(std::uint8_t gpio_count,std::uint8_t cores,std::uint16_t max_mhz,bool wifi,bool ble) noexcept {
-        profile_.soc={gpio_count,cores,max_mhz,wifi,ble}; return *this;
+        profile_.soc={gpio_count,gpio_count,cores,max_mhz,wifi,ble}; return *this;
     }
+    BoardProfileBuilder& gpio_index_limit(std::uint8_t exclusive_limit) noexcept { profile_.soc.gpio_index_limit=exclusive_limit; return *this; }
     BoardProfileBuilder& memory(std::uint32_t flash,std::uint32_t internal_sram,std::uint32_t rtc_sram,std::uint32_t psram) noexcept {
         profile_.memory={flash,internal_sram,rtc_sram,psram}; return *this;
     }
@@ -82,11 +83,11 @@ public:
         if(!error_) return error_;
         if(!profile_.identity.id || !*profile_.identity.id || !profile_.identity.idf_target || !*profile_.identity.idf_target)
             return Status::failure(Error::InvalidArgument,"board profile identity and IDF target are required");
-        if(profile_.soc.gpio_count==0 || profile_.soc.cpu_cores==0 || profile_.soc.cpu_max_mhz==0)
+        if(profile_.soc.gpio_count==0 || profile_.soc.gpio_index_limit<profile_.soc.gpio_count || profile_.soc.cpu_cores==0 || profile_.soc.cpu_max_mhz==0)
             return Status::failure(Error::InvalidArgument,"SoC capabilities are incomplete");
         for(std::size_t i=0;i<profile_.pin_count;++i) {
             const auto& pin=profile_.pins[i];
-            if(pin.gpio<0 || pin.gpio>=profile_.soc.gpio_count)
+            if(pin.gpio<0 || pin.gpio>=profile_.soc.gpio_index_limit)
                 return Status::failure(Error::InvalidArgument,"pin is outside declared SoC GPIO range");
             for(std::size_t j=i+1;j<profile_.pin_count;++j)
                 if(pin.gpio==profile_.pins[j].gpio)
