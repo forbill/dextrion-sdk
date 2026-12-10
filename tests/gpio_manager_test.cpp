@@ -1,4 +1,5 @@
 #include "dextrion/core/gpio_manager.hpp"
+#include "dextrion/core/pin_manager.hpp"
 #include "dextrion/boards/waveshare/esp32_s3_relay_1ch_u.hpp"
 
 #include <cassert>
@@ -31,7 +32,8 @@ int main() {
     dextrion::BoardProfile profile{};
     assert(dextrion::boards::waveshare::esp32_s3_relay_1ch_u::make_profile(profile));
     FakeGpioHardware hardware;
-    dextrion::GpioManager gpio(profile, hardware);
+    dextrion::PinManager pins(profile);
+    dextrion::GpioManager gpio(pins, hardware);
 
     assert(!gpio.configure_output(47, dextrion::GpioLevel::Low, "relay"));
     assert(!gpio.configure_input(19, dextrion::GpioPull::None, "usb"));
