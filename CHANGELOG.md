@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+- Added IGpioHardware abstraction and ESP-IDF 6.x GPIO adapter using esp_driver_gpio.
+- Replaced reservation-only GPIO claims with actual input/output configuration.
+- Made output initial level explicit and mandatory; added input pull selection.
+- Preload output latch before enabling output mode.
+- Reset released pins to input with pulls and interrupts disabled.
+- Preserve GPIO ownership when hardware reset fails; do not retain phantom claims after configuration failure.
+- Added host tests for hardware behavior through a fake implementation.
+
 ## 0.6.0
 - Added profile-aware GpioManager with exclusive physical pin ownership.
 - Only explicitly allocatable user pins can be claimed.
