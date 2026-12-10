@@ -24,6 +24,7 @@ Current profile:
 ### GPIO pin ownership
 
 ```cpp
+// board_profile implements IBoardProfile (built-in or custom).
 dextrion::BoardProfile profile{};
 auto status = dextrion::load_board_profile(board_profile, profile);
 if (!status) { /* stop startup */ }
