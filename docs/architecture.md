@@ -6,9 +6,16 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 - **Core:** module lifecycle, dependency ordering, rollback and health.
 - **Service Context:** explicit references to services; modules do not reach into global singletons.
 - **Resource Manager:** bounded reservations against the active board's declared peripheral and memory budgets.
-- **Board profile:** declarative SoC capabilities, memory capacities, electrical limits, pin reservations and onboard resources.
+- **Board profile:** a normalized, fixed-size description built through one `IBoardProfile` / `BoardProfileBuilder` contract. Built-in and custom boards use identical validation and resource-manager paths.
 - **Platform services:** GPIO, Network, MQTT, HTTP, OTA, Storage and Diagnostics adapters.
 - **Application modules:** device/product-specific behavior and protocol drivers.
+
+## Board profile contract
+1. A built-in board class or application-defined custom class implements `IBoardProfile::configure(BoardProfileBuilder&)`.
+2. The builder sets identity, SoC capabilities, memory, electrical limits, pin routing/roles and resource budgets through the same methods.
+3. `load_board_profile()` validates and produces a normalized `BoardProfile`; invalid profiles must stop startup.
+4. `ResourceManager` is constructed directly from that normalized object. No SDK subsystem branches on whether the profile is built-in or custom.
+5. Board revisions may derive from a built-in profile and override scalar/resource settings. Pin maps are explicit; duplicate pin definitions are rejected.
 
 ## Resource allocation contract
 1. The application selects exactly one board profile at build time.
