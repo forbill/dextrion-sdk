@@ -21,7 +21,7 @@ Each board profile declares silicon capabilities, physical memory, clock limits,
 
 Internal heap and PSRAM start fully reserved. Platform startup must update those limits from live ESP-IDF heap-capability readings, retaining a safety margin. Memory claims are accounting reservations: allocations must still use the correct heap capabilities and be freed normally. Physical memory capacities are never treated as free application memory.
 
-The Waveshare profile exposes only two confirmed user GPIOs for allocation and keeps the 3.3 V external-current budget locked until board consumption is measured. GPIO pin ownership is enforced by `GpioManager`: only explicitly allocatable pins may be claimed, duplicate owners are rejected, and successful module shutdown releases its pins.
+The Waveshare profile exposes only two confirmed user GPIOs for allocation and keeps the 3.3 V external-current budget locked until board consumption is measured. GPIO pin ownership is enforced by `GpioManager`: only explicitly allocatable pins may be claimed, duplicate pin claims are rejected, and successful module shutdown releases its pins.
 
 ## Add to an ESP-IDF project
 In the consuming component manifest:
