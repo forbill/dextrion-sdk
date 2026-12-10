@@ -69,6 +69,6 @@ int main(){
            .add_pin(4,dextrion::PinRole::User,true,"one")
            .add_pin(4,dextrion::PinRole::User,true,"duplicate");
     dextrion::BoardProfile rejected{};
-    assert(!invalid.build(rejected));
+    assert(!invalid.build(rejected));\n\n    dextrion::BoardProfileBuilder invalid_route;\n    invalid_route.identity("bad_route","DIY","bad route","esp32s3").soc(45,2,240,true,true)\n        .add_pin(4,dextrion::PinRole::User,true,"header")\n        .add_route(4,dextrion::PinFunction::Uart,dextrion::PeripheralSignal::I2cSda);\n    assert(!invalid_route.build(rejected));
     return 0;
 }
