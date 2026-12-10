@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- Add Waveshare ESP32-S3-Relay-1CH-U board profile and pin/resource map.
+- Add an ESP-IDF example that selects the board profile without energizing the relay.
+- Document GPIO reservations, onboard RS485, RTC, USB and relay resources.
+
 ## 0.2.0
 - Implement dependency-aware module lifecycle manager.
 - Add explicit service context and service interfaces.

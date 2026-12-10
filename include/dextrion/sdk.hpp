@@ -1,4 +1,9 @@
 #pragma once
 #include <cstdint>
 #include "dextrion/core/module_manager.hpp"
-namespace dextrion { inline constexpr const char* kSdkName="DEXTRION SDK"; inline constexpr std::uint32_t kSdkVersionMajor=0,kSdkVersionMinor=2,kSdkVersionPatch=0; struct SdkInfo{const char* name;std::uint32_t major,minor,patch;}; const SdkInfo& info() noexcept; }
+namespace dextrion {
+inline constexpr const char* kSdkName="DEXTRION SDK";
+inline constexpr std::uint32_t kSdkVersionMajor=0,kSdkVersionMinor=3,kSdkVersionPatch=0;
+struct SdkInfo{const char* name;std::uint32_t major,minor,patch;};
+const SdkInfo& info() noexcept;
+}
