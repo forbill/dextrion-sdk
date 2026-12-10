@@ -1,0 +1,21 @@
+#pragma once
+#include <array>
+#include <cstddef>
+#include "dextrion/core/board_profile.hpp"
+#include "dextrion/services/pin_service.hpp"
+namespace dextrion {
+class PinManager final:public IPinService {
+public:
+ static constexpr std::size_t kMaxClaims=BoardProfile::kMaxPins;
+ explicit PinManager(const BoardProfile& profile) noexcept:profile_(profile){}
+ Status claim(int gpio,PinFunction function,const char* owner) noexcept override;
+ Status release(int gpio,const char* owner) noexcept override;
+ Status release_owner(const char* owner) noexcept override;
+ bool is_claimed(int gpio) const noexcept override;
+ const char* owner(int gpio) const noexcept override;
+ PinFunction function(int gpio) const noexcept override;
+private:
+ struct Claim{int gpio{-1};PinFunction function{PinFunction::Peripheral};std::array<char,24> owner{};bool active{false};};
+ BoardProfile profile_;std::array<Claim,kMaxClaims> claims_{};
+};
+}
