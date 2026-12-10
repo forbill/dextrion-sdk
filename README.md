@@ -28,7 +28,7 @@ In the consuming component manifest:
     dependencies:
       dextrion_sdk:
         git: https://github.com/forbill/dextrion-sdk.git
-        version: "^0.4.0"
+        version: "^0.5.0"
 
 Select a built-in or custom profile through the common API. See `docs/board_profiles.md` and `examples/waveshare_esp32_s3_relay_1ch_u`.
 
