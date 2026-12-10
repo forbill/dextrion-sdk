@@ -76,7 +76,7 @@ public:
          .memory(kFlashBytes,kInternalSramBytes,kRtcSramBytes,kPsramBytes)
          .electrical(kBoardSupplyMilliVolts,kRegulator3v3MaxMilliAmps)
          .add_pin(pins::kRelay1,PinRole::OnboardPeripheral,false,"relay CH1")
-         .add_relay("relay_1",1,pins::kRelay1,false,onboard::kRelayActiveLevelVerified)
+         .add_relay("relay_1",1,pins::kRelay1,RelayActiveLevel::Unknown)
          .add_pin(pins::kRs485Tx,PinRole::OnboardPeripheral,false,"RS485 TX")
          .add_pin(pins::kRs485Rx,PinRole::OnboardPeripheral,false,"RS485 RX")
          .add_pin(pins::kRs485Direction,PinRole::OnboardPeripheral,false,"RS485 DE")

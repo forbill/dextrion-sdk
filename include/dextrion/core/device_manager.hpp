@@ -14,8 +14,10 @@ public:
  RelayDriver(IGpioService& gpio,const RelayDefinition& definition) noexcept : gpio_(gpio),definition_(definition) {}
  Status begin() noexcept {
   if(!definition_.id||definition_.control_gpio<0)return Status::failure(Error::InvalidArgument,"invalid relay definition");
-  if(!definition_.active_level_verified)return Status::failure(Error::ConfigurationIncomplete,"relay active level is not verified; output was not configured");
-  const auto off=definition_.active_level_high?GpioLevel::Low:GpioLevel::High;
+  if (definition_.active_level == RelayActiveLevel::Unknown) {
+   return Status::failure(Error::ConfigurationIncomplete, "relay active level is unknown; output was not configured");
+  }
+  const auto off = definition_.active_level == RelayActiveLevel::High ? GpioLevel::Low : GpioLevel::High;
   auto s=gpio_.configure_device_output(definition_.control_gpio,off,definition_.id);
   if (!s) return s;
   status_.commanded_state = RelayState::Off;
@@ -31,7 +33,8 @@ private:
  Status not_ready()const noexcept{return Status::failure(Error::DeviceNotReady,"relay is not initialized");}
  Status set(bool enabled) noexcept {
   if(!status_.output_configured)return not_ready();
-  const bool high=enabled?definition_.active_level_high:!definition_.active_level_high;
+  const bool active_high = definition_.active_level == RelayActiveLevel::High;
+  const bool high = enabled ? active_high : !active_high;
   auto s=gpio_.write_output(definition_.control_gpio,high?GpioLevel::High:GpioLevel::Low,definition_.id);
   if (s) {
    status_.commanded_state = enabled ? RelayState::On : RelayState::Off;

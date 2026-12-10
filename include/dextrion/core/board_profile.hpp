@@ -44,9 +44,9 @@ public:
   if(profile_.pin_count>=BoardProfile::kMaxPins){error_=Status::failure(Error::InvalidArgument,"board profile pin table is full");return *this;}
   profile_.pins[profile_.pin_count++]={static_cast<std::int16_t>(gpio),role,alloc,fn};return *this;
  }
- BoardProfileBuilder& add_relay(const char* id,std::uint8_t channel,int gpio,bool active_high,bool active_verified)noexcept{
+ BoardProfileBuilder& add_relay(const char* id,std::uint8_t channel,int gpio,RelayActiveLevel active_level)noexcept{
   if(profile_.relay_count>=BoardProfile::kMaxRelays||!id||!*id||channel==0){error_=Status::failure(Error::InvalidArgument,"invalid or full relay device catalog");return *this;}
-  profile_.relays[profile_.relay_count++]={id,channel,static_cast<std::int16_t>(gpio),active_high,active_verified};return *this;
+  profile_.relays[profile_.relay_count++]={id,channel,static_cast<std::int16_t>(gpio),active_level};return *this;
  }
  BoardProfileBuilder& add_route(int gpio,PinFunction fn,PeripheralSignal signal)noexcept{
   if(profile_.route_count>=BoardProfile::kMaxRoutes){error_=Status::failure(Error::InvalidArgument,"board profile route table is full");return *this;}

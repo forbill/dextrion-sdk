@@ -14,11 +14,11 @@ public:
 };
 int main(){
  FakeGpio gpio;
- dextrion::RelayDefinition unknown{"relay_1",1,47,false,false};
+ dextrion::RelayDefinition unknown{"relay_1",1,47,dextrion::RelayActiveLevel::Unknown};
  dextrion::RelayDriver blocked(gpio,unknown);
  assert(blocked.begin().error==dextrion::Error::ConfigurationIncomplete);
  assert(!gpio.configured); // unknown polarity must never touch GPIO
- dextrion::RelayDefinition active_low{"relay_1",1,47,false,true};
+ dextrion::RelayDefinition active_low{"relay_1",1,47,dextrion::RelayActiveLevel::Low};
  dextrion::RelayDriver relay(gpio,active_low);
  assert(relay.begin()); assert(gpio.configured&&gpio.pin==47&&gpio.last==dextrion::GpioLevel::High);
  dextrion::DeviceManager devices; assert(devices.register_relay(relay));
