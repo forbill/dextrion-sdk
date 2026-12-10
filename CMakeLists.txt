@@ -5,6 +5,7 @@ idf_component_register(
         "src/core/module_manager.cpp"
         "src/core/resource_manager.cpp"
         "src/core/gpio_manager.cpp"
+        "src/platform/esp_idf_gpio_hardware.cpp"
     INCLUDE_DIRS "include"
-    REQUIRES freertos esp_common
+    REQUIRES freertos esp_common esp_driver_gpio
 )
