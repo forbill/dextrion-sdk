@@ -6,7 +6,7 @@ class CustomBoard final : public dextrion::IBoardProfile {
 public:
     dextrion::Status configure(dextrion::BoardProfileBuilder& b) const noexcept override {
         b.identity("custom_controller","DIY","ESP32-S3 custom","esp32s3")
-         .soc(49,2,240,true,true)
+         .soc(45,2,240,true,true).gpio_index_limit(49)
          .memory(8U*1024U*1024U,512U*1024U,16U*1024U,8U*1024U*1024U)
          .electrical(5000,1000)
          .add_pin(4,dextrion::PinRole::User,true,"custom output")
