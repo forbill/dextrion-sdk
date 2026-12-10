@@ -22,3 +22,8 @@ add_executable(pin_manager_test pin_manager_test.cpp ../src/core/pin_manager.cpp
 target_include_directories(pin_manager_test PRIVATE ../include)
 target_compile_features(pin_manager_test PRIVATE cxx_std_17)
 add_test(NAME pin_manager_test COMMAND pin_manager_test)
+
+add_executable(peripheral_pin_mapper_test peripheral_pin_mapper_test.cpp ../src/core/pin_manager.cpp ../src/core/resource_manager.cpp ../src/core/peripheral_pin_mapper.cpp)
+target_include_directories(peripheral_pin_mapper_test PRIVATE ../include)
+target_compile_features(peripheral_pin_mapper_test PRIVATE cxx_std_17)
+add_test(NAME peripheral_pin_mapper_test COMMAND peripheral_pin_mapper_test)
