@@ -20,6 +20,24 @@ ResourceManager enforces declared budgets, not arbitrary allocations made outsid
 Current profile:
 - Waveshare ESP32-S3-Relay-1CH-U: docs/boards/waveshare_esp32_s3_relay_1ch_u.md
 
+
+### GPIO pin ownership
+
+```cpp
+dextrion::BoardProfile profile{};
+auto status = dextrion::load_board_profile(board_profile, profile);
+if (!status) { /* stop startup */ }
+
+dextrion::GpioManager gpio(profile);
+dextrion::ServiceContext services{};
+services.gpio = &gpio;
+
+// In a module's configure():
+return services.gpio->claim(1, dextrion::GpioMode::Output, name());
+```
+
+A claim reserves a physical pin for one module. The profile must explicitly mark it as an allocatable user pin. `GpioMode` is recorded as the requested mode; this manager does not yet call ESP-IDF GPIO configuration APIs or drive the pin. A platform GPIO adapter will apply electrical configuration in a later stage. On successful module shutdown, ModuleManager releases all pins owned by that module; failed shutdown retains them.
+
 ## Release quality gates
 - Resolve the package from a clean Component Manager cache.
 - Build examples with ESP-IDF 6.1.x for supported targets.
