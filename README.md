@@ -4,14 +4,15 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (`dextrion_sdk`)  
-**Current version:** 0.4.0
+**Current version:** 0.5.0
 
 ## Implemented foundation
 - Dependency-aware module lifecycle, deterministic startup and reverse shutdown.
 - Configure/start rollback when a module fails.
 - Explicit ServiceContext; no mandatory global service singletons.
 - ResourceManager with fixed-capacity claims, per-profile limits, reserved capacity, runtime memory budgets and owner-based release.
-- Declarative Waveshare ESP32-S3-Relay-1CH-U hardware/resource profile.
+- Unified IBoardProfile/BoardProfileBuilder contract for built-in and custom hardware.
+- Declarative Waveshare ESP32-S3-Relay-1CH-U profile using the same validation and ResourceManager path.
 - SDK identity/version API.
 
 ## Resource-aware architecture
@@ -29,7 +30,7 @@ In the consuming component manifest:
         git: https://github.com/forbill/dextrion-sdk.git
         version: "^0.4.0"
 
-Select the Waveshare profile by including `dextrion/boards/waveshare/esp32_s3_relay_1ch_u.hpp`. See `examples/waveshare_esp32_s3_relay_1ch_u`.
+Select a built-in or custom profile through the common API. See `docs/board_profiles.md` and `examples/waveshare_esp32_s3_relay_1ch_u`.
 
 ## Important boundaries
 - Board profiles are opt-in and declarative; including one never initializes hardware.
