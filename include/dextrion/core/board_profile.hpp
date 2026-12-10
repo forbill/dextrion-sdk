@@ -64,6 +64,7 @@ public:
     BoardProfileBuilder& electrical(std::uint16_t supply_mv,std::uint16_t regulator_3v3_ma) noexcept {
         profile_.electrical={supply_mv,regulator_3v3_ma}; return *this;
     }
+    BoardProfileBuilder& clear_pins() noexcept { profile_.pin_count=0; return *this; }
     BoardProfileBuilder& add_pin(int gpio,PinRole role,bool allocatable,const char* function) noexcept {
         if(profile_.pin_count>=BoardProfile::kMaxPins) { error_=Status::failure(Error::InvalidArgument,"board profile pin table is full"); return *this; }
         profile_.pins[profile_.pin_count++]={static_cast<std::int16_t>(gpio),role,allocatable,function}; return *this;
