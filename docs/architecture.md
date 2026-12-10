@@ -19,7 +19,7 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 
 ## Resource allocation contract
 1. The application selects exactly one board profile at build time.
-2. It creates a ResourceManager from that profile's ResourceLimit array.
+2. It creates a ResourceManager directly from the normalized BoardProfile.
 3. It injects the manager into ServiceContext.
 4. Platform startup replaces the fully reserved internal-heap/PSRAM limits with live free-memory values and safety margins.
 5. A module claims required resources during configure, before touching the peripheral or allocating large buffers. The claim owner must be the module's stable name.
