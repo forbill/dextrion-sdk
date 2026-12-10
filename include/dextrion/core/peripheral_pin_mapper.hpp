@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cstddef>
 #include "dextrion/services/pin_service.hpp"
 #include "dextrion/services/resource_service.hpp"
 namespace dextrion {
