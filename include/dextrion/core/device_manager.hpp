@@ -17,7 +17,10 @@ public:
   if(!definition_.active_level_verified)return Status::failure(Error::ConfigurationIncomplete,"relay active level is not verified; output was not configured");
   const auto off=definition_.active_level_high?GpioLevel::Low:GpioLevel::High;
   auto s=gpio_.configure_device_output(definition_.control_gpio,off,definition_.id);
-  if(!s)return s; status_.commanded_state=RelayState::Off;status_.output_configured=true;return Status::success();
+  if (!s) return s;
+  status_.commanded_state = RelayState::Off;
+  status_.output_configured = true;
+  return Status::success();
  }
  Status on() noexcept { return set(true); }
  Status off() noexcept { return set(false); }
@@ -30,7 +33,10 @@ private:
   if(!status_.output_configured)return not_ready();
   const bool high=enabled?definition_.active_level_high:!definition_.active_level_high;
   auto s=gpio_.write_output(definition_.control_gpio,high?GpioLevel::High:GpioLevel::Low,definition_.id);
-  if(s)status_.commanded_state=enabled?RelayState::On:RelayState::Off;return s;
+  if (s) {
+   status_.commanded_state = enabled ? RelayState::On : RelayState::Off;
+  }
+  return s;
  }
  IGpioService& gpio_; RelayDefinition definition_{}; RelayStatus status_{};
 };
@@ -50,7 +56,11 @@ public:
  Status register_relay(RelayDriver& relay) noexcept {
   if(!relay.id()||!*relay.id())return Status::failure(Error::InvalidArgument,"relay id is empty");
   for(std::size_t i=0;i<count_;++i)if(std::strcmp(relays_[i]->id(),relay.id())==0)return Status::failure(Error::DeviceAlreadyRegistered,"relay id already registered");
-  if(count_>=kMaxRelays)return Status::failure(Error::ResourceLimitExceeded,"relay registry is full");relays_[count_++]=&relay;return Status::success();
+  if (count_ >= kMaxRelays) {
+   return Status::failure(Error::ResourceLimitExceeded, "relay registry is full");
+  }
+  relays_[count_++] = &relay;
+  return Status::success();
  }
  RelayHandle relay(const char* id) noexcept {if(id)for(std::size_t i=0;i<count_;++i)if(std::strcmp(relays_[i]->id(),id)==0)return RelayHandle(relays_[i]);return RelayHandle{};}
  std::size_t relay_count()const noexcept{return count_;}
