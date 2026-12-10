@@ -18,6 +18,16 @@ public:
     }
 };
 
+class WaveshareRevB final : public dextrion::boards::waveshare::esp32_s3_relay_1ch_u::Profile {
+public:
+    dextrion::Status configure(dextrion::BoardProfileBuilder& b) const noexcept override {
+        auto status=Profile::configure(b);
+        if(!status) return status;
+        b.clear_pins().add_pin(7,dextrion::PinRole::User,true,"revision B header");
+        return dextrion::Status::success();
+    }
+};
+
 int main(){
     namespace board=dextrion::boards::waveshare::esp32_s3_relay_1ch_u;
     static_assert(board::kCpuCores==2);
@@ -40,6 +50,11 @@ int main(){
     assert(ready_resources.usage(dextrion::ResourceKind::InternalHeapBytes).available==112U*1024U);
     assert(ready.find_pin(47)!=nullptr && !ready.find_pin(47)->allocatable);
     assert(ready.find_pin(1)!=nullptr && ready.find_pin(1)->allocatable);
+
+    dextrion::BoardProfile revision{};
+    assert(dextrion::load_board_profile(WaveshareRevB{},revision));
+    assert(revision.find_pin(47)==nullptr);
+    assert(revision.find_pin(7)!=nullptr && revision.find_pin(7)->allocatable);
 
     dextrion::BoardProfile custom{};
     assert(dextrion::load_board_profile(CustomBoard{},custom));
