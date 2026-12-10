@@ -5,18 +5,9 @@
 
 namespace dextrion {
 namespace {
-Status gpio_error(esp_err_t error, const char* operation) noexcept {
+Status gpio_error(esp_err_t error) noexcept {
     if (error == ESP_OK) return Status::success();
-    (void)operation;
     return Status::failure(Error::GpioHardwareFailure, esp_err_to_name(error));
-}
-
-gpio_pull_mode_t to_idf_pull(GpioPull pull) noexcept {
-    switch (pull) {
-        case GpioPull::Up: return GPIO_PULLUP_ONLY;
-        case GpioPull::Down: return GPIO_PULLDOWN_ONLY;
-        case GpioPull::None: default: return GPIO_FLOATING;
-    }
 }
 } // namespace
 
@@ -30,7 +21,7 @@ Status EspIdfGpioHardware::configure_input(int gpio, GpioPull pull) noexcept {
     config.pull_up_en = (pull == GpioPull::Up) ? GPIO_PULLUP_ENABLE : GPIO_PULLUP_DISABLE;
     config.pull_down_en = (pull == GpioPull::Down) ? GPIO_PULLDOWN_ENABLE : GPIO_PULLDOWN_DISABLE;
     config.intr_type = GPIO_INTR_DISABLE;
-    return gpio_error(gpio_config(&config), "configure input");
+    return gpio_error(gpio_config(&config));
 }
 
 Status EspIdfGpioHardware::configure_output(int gpio, GpioLevel initial_level) noexcept {
@@ -39,9 +30,9 @@ Status EspIdfGpioHardware::configure_output(int gpio, GpioLevel initial_level) n
     }
 
     // Preload the output latch before enabling output to avoid an unintended startup pulse.
-    esp_err_t error = gpio_set_level(static_cast<gpio_num_t>(gpio),
-                                     initial_level == GpioLevel::High ? 1U : 0U);
-    if (error != ESP_OK) return gpio_error(error, "preload output level");
+    const auto level = initial_level == GpioLevel::High ? 1U : 0U;
+    const auto preload = gpio_set_level(static_cast<gpio_num_t>(gpio), level);
+    if (preload != ESP_OK) return gpio_error(preload);
 
     gpio_config_t config{};
     config.pin_bit_mask = 1ULL << static_cast<unsigned>(gpio);
@@ -49,7 +40,7 @@ Status EspIdfGpioHardware::configure_output(int gpio, GpioLevel initial_level) n
     config.pull_up_en = GPIO_PULLUP_DISABLE;
     config.pull_down_en = GPIO_PULLDOWN_DISABLE;
     config.intr_type = GPIO_INTR_DISABLE;
-    return gpio_error(gpio_config(&config), "configure output");
+    return gpio_error(gpio_config(&config));
 }
 
 Status EspIdfGpioHardware::reset(int gpio) noexcept {
@@ -64,7 +55,7 @@ Status EspIdfGpioHardware::reset(int gpio) noexcept {
     config.pull_up_en = GPIO_PULLUP_DISABLE;
     config.pull_down_en = GPIO_PULLDOWN_DISABLE;
     config.intr_type = GPIO_INTR_DISABLE;
-    return gpio_error(gpio_config(&config), "reset GPIO");
+    return gpio_error(gpio_config(&config));
 }
 
 } // namespace dextrion
