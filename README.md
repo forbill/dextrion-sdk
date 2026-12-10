@@ -4,7 +4,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (dextrion_sdk)  
-**Current version:** 0.9.3
+**Current version:** 0.9.4
 
 ## Implemented foundation
 
@@ -78,3 +78,7 @@ auto state = relay.state();
 The board profile stores relay active polarity as `Unknown`, `Low`, or `High`. `RelayDriver::begin()` refuses to configure the output while polarity is `Unknown`, returning `ConfigurationIncomplete` without touching the relay GPIO. `state()` reports the last commanded output state; it is not contact feedback unless a feedback input is added to the board definition and driver. `toggle()` is the single supported toggle command; no `inverse` alias is provided.
 
 Onboard device pins are reserved from normal user GPIO allocation. `PinManager` grants access only when a registered logical device claims its exact mapped pin.
+
+### Waveshare ESP32-S3-Relay-1CH-U relay polarity
+
+The onboard `relay_1` is mapped to GPIO47. The board profile uses `RelayActiveLevel::High` (HIGH=ON, LOW=OFF), based on a hardware-tested configuration for this board: https://github.com/sitnikov/dtsu666-victron-meter-emulator. Relay contacts must be wired and protected according to the board manufacturer instructions; never switch an unknown or energized load during bring-up.

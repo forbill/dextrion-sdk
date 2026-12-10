@@ -51,7 +51,7 @@ int main(){
     assert(ready.find_pin(47)!=nullptr && !ready.find_pin(47)->allocatable);
     const auto* relay_def=ready.find_relay("relay_1");
     assert(relay_def && relay_def->channel==1 && relay_def->control_gpio==47);
-    assert(relay_def->active_level == dextrion::RelayActiveLevel::Unknown);
+    assert(relay_def->active_level == dextrion::RelayActiveLevel::High);
     assert(ready.find_pin(1)!=nullptr && ready.find_pin(1)->allocatable);
 
     dextrion::BoardProfile revision{};

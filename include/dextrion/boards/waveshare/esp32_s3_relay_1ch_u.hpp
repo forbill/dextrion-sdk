@@ -46,7 +46,9 @@ inline constexpr std::uint8_t kRs485UartIndex=1;
 inline constexpr std::uint8_t kRtcI2cAddress=0x51;
 inline constexpr bool kRs485Isolated=true;
 inline constexpr bool kRelayNormallyOpen=true;
-inline constexpr bool kRelayActiveLevelVerified=false;
+inline constexpr bool kRelayActiveLevelVerified=true;
+// HIGH=ON is confirmed by a hardware-tested ESPHome configuration for this board.
+// Reference: https://github.com/sitnikov/dtsu666-victron-meter-emulator (relay_pin).
 }
 // Reserved includes pins occupied by onboard functions plus pins not confirmed
 // as routed to user connectors. Only GPIO1/GPIO2 are currently allocatable.
@@ -76,7 +78,7 @@ public:
          .memory(kFlashBytes,kInternalSramBytes,kRtcSramBytes,kPsramBytes)
          .electrical(kBoardSupplyMilliVolts,kRegulator3v3MaxMilliAmps)
          .add_pin(pins::kRelay1,PinRole::OnboardPeripheral,false,"relay CH1")
-         .add_relay("relay_1",1,pins::kRelay1,RelayActiveLevel::Unknown)
+         .add_relay("relay_1",1,pins::kRelay1,RelayActiveLevel::High)
          .add_pin(pins::kRs485Tx,PinRole::OnboardPeripheral,false,"RS485 TX")
          .add_pin(pins::kRs485Rx,PinRole::OnboardPeripheral,false,"RS485 RX")
          .add_pin(pins::kRs485Direction,PinRole::OnboardPeripheral,false,"RS485 DE")
