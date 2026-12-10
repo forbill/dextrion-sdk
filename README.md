@@ -59,5 +59,3 @@ UART/I2C/SPI services use the shared `PeripheralPinMapper` and PinManager. Contr
 ## Peripheral pin mapping
 Board profiles declare explicit signal routes with `add_route(gpio, PinFunction::Uart, PeripheralSignal::UartTx)`. `PeripheralPinMapper` atomically reserves complete UART, I2C or SPI signal sets and the corresponding controller budget. The Waveshare profile deliberately defines no external UART/I2C/SPI routes because the connector routing has not been verified. UART/I2C/SPI service interfaces are platform contracts; ESP-IDF hardware adapters are not implemented yet.
 
-## Peripheral pin mapping
-Add only verified routes to a board profile with `add_route(gpio, PinFunction::Uart, PeripheralSignal::UartTx)`. Use `PeripheralPinMapper` to claim complete signal sets. The Waveshare profile deliberately defines no external UART/I2C/SPI routes because the available connector routing has not been verified.
