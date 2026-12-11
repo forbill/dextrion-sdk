@@ -1,3 +1,12 @@
+## 0.12.0
+- Add typed logical button declarations to BoardProfile.
+- Add SDK ButtonService for GPIO ownership, debounce, short/long press events and profile-driven factory reset.
+- Add SDK FactoryResetService to apply reset markers before application NVS services start.
+- Define SDK-ARCH-001 board-driven hardware service requirement.
+
+## 0.11.2
+- Add hardware-independent PhysicalButtonGate for bounded, debounced local-button confirmation before pairing.
+
 # Changelog
 
 ## 0.11.1

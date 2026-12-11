@@ -37,3 +37,8 @@ add_executable(command_registry_test command_registry_test.cpp)
 target_include_directories(command_registry_test PRIVATE ../include)
 target_compile_features(command_registry_test PRIVATE cxx_std_17)
 add_test(NAME command_registry_test COMMAND command_registry_test)
+
+add_executable(physical_button_gate_test physical_button_gate_test.cpp)
+target_include_directories(physical_button_gate_test PRIVATE ../include)
+target_compile_features(physical_button_gate_test PRIVATE cxx_std_17)
+add_test(NAME physical_button_gate_test COMMAND physical_button_gate_test)

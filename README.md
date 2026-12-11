@@ -4,7 +4,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (dextrion_sdk)  
-**Current version:** 0.11.1
+**Current version:** 0.11.2
 
 ## Implemented foundation
 
@@ -18,6 +18,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 - Explicit initial output level and input pull configuration; no implicit output-level default.
 - Declarative Waveshare ESP32-S3-Relay-1CH-U profile using the same validation and ResourceManager path.
 - SDK identity/version API.
+- Hardware-independent PhysicalButtonGate for debounced local-button confirmation with a bounded timeout; reusable by CORE and Bridge adapters.
 
 ## Add to an ESP-IDF project
 
@@ -97,3 +98,6 @@ if (result) {
 ~~~
 
 Relay commands are on, off, toggle, and read-only state. Unknown names (including inverse) return CommandNotFound. The registry uses fixed-capacity storage and copies registered device ids. `get_devices(ids, capacity, count)` enumerates registered device ids as borrowed views; `get_methods(device_id, methods, count)` returns the registered method metadata (`name`, `kind`, `description`) as a borrowed view; `CommandMethodKind::Action` marks commands that change/control a device and `CommandMethodKind::Read` marks read-only methods. Register metadata in static-lifetime arrays (typically `static constexpr`). The registry is not thread-safe; serialize registration, execution, and metadata access with the application control task or protect it externally. ServiceContext::commands exposes the same registry to modules and future transport adapters. This SDK layer does not itself start an HTTP server or MQTT client.
+## Board-driven hardware services
+
+Board profiles declare logical buttons and their electrical/timing properties. The SDK ButtonService owns GPIO configuration, debounce, press classification and long-press factory reset. Applications consume semantic events only; see docs/requirements/SDK-ARCH-001-board-driven-hardware-services.md.

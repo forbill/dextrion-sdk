@@ -12,7 +12,7 @@ DEXTRION separates generic firmware orchestration from product logic and board w
 
 ## Physical pin ownership
 1. Construct exactly one PinManager from the normalized board profile and inject it as ServiceContext::pins. GPIO and every peripheral service must share this instance.
-2. PinManager is the sole runtime authority for physical GPIO ownership. GPIO, UART, I2C, SPI, PWM, TWAI, I2S and other peripheral services claim pins with a PinFunction and module owner. Duplicate claims return PinAlreadyClaimed; requests are never silently ignored.
+2. PinManager is the sole runtime authority for application/module GPIO ownership. Privileged SDK board services may own profile-declared, non-allocatable system pins (such as BOOT) through their dedicated service; those pins remain unavailable to application modules. GPIO, UART, I2C, SPI, PWM, TWAI, I2S and other peripheral services claim pins with a PinFunction and module owner. Duplicate claims return PinAlreadyClaimed; requests are never silently ignored.
 3. Peripheral controller capacity (for example UART instances) is reserved separately through ResourceManager. Controller availability and physical pin ownership are independent checks.
 4. After successful module stop, ModuleManager releases remaining owner claims. If module stop or GPIO hardware reset fails, claims remain held.
 
@@ -40,3 +40,10 @@ PinManager and GpioManager use fixed-size tables and are not thread-safe. Claims
 6. ModuleManager releases claims after successful stop. If stop fails, claims remain held.
 
 ResourceManager uses a fixed-size claim table and is not thread-safe. Memory claims are accounting reservations, not allocators. Board profiles are descriptive contracts; unknown or revision-dependent wiring must be marked unknown rather than guessed. The generic SDK core must never depend on an application/product module.
+
+## Board-driven services (SDK-ARCH-001)
+
+Board profiles declare logical hardware devices such as buttons. SDK services own all physical access, initialization, debounce, event classification and lifecycle. Applications consume semantic events and implement application behavior only. Direct GPIO access from an application for a profile-declared, SDK-supported device is prohibited. See docs/requirements/SDK-ARCH-001-board-driven-hardware-services.md.
+
+
+BoardRuntime is the application-facing entry point for profile-driven board services. It starts and owns the SDK services declared by the normalized BoardProfile. Application code receives service APIs and semantic events; it does not initialize individual hardware drivers.

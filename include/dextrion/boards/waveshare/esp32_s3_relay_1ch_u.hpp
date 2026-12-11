@@ -88,6 +88,7 @@ public:
          .add_pin(pins::kUsbDm,PinRole::Usb,false,"USB D-")
          .add_pin(pins::kUsbDp,PinRole::Usb,false,"USB D+")
          .add_pin(pins::kBootButton,PinRole::BootStrap,false,"BOOT")
+         .add_button("boot",pins::kBootButton,false,ButtonPull::Up,60,10000,true)
          .add_pin(pins::kSh1Gpio1,PinRole::User,true,"SH1 GPIO1")
          .add_pin(pins::kSh1Gpio2,PinRole::User,true,"SH1 GPIO2")
          .resource(ResourceKind::Gpio,45,43)

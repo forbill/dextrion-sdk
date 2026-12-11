@@ -65,3 +65,10 @@ struct RevB : dextrion::boards::waveshare::esp32_s3_relay_1ch_u::Profile {
 - The normalized `BoardProfile` is fixed-size and allocation-free; the ResourceManager consumes it directly.
 - A profile is descriptive metadata, not peripheral initialization. Board code must not start drivers or configure pins.
 - The profile author is responsible for truthful electrical limits and routing. Validation can catch structural mistakes, not verify physical wiring.
+
+## Logical buttons
+
+Use BoardProfileBuilder::add_button() to declare a stable logical ID, GPIO, active level, pull configuration, debounce interval, long-press threshold and optional factory-reset action. The SDK ButtonService discovers these declarations from the normalized profile; application code must not configure or read the underlying GPIO. A long-press reset is owned by the SDK and its pending NVS erase is applied before application services initialize NVS.
+
+
+After loading the normalized profile, pass it to BoardRuntime::start(). The runtime discovers declared devices and starts their SDK services. Boards without buttons may omit button declarations; BoardRuntime still starts successfully.

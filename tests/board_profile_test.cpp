@@ -1,6 +1,7 @@
 #include "dextrion/core/resource_manager.hpp"
 #include "dextrion/boards/waveshare/esp32_s3_relay_1ch_u.hpp"
 #include <cassert>
+#include <cstring>
 
 class CustomBoard final : public dextrion::IBoardProfile {
 public:
@@ -53,6 +54,12 @@ int main(){
     assert(relay_def && relay_def->channel==1 && relay_def->control_gpio==47);
     assert(relay_def->active_level == dextrion::RelayActiveLevel::High);
     assert(ready.find_pin(1)!=nullptr && ready.find_pin(1)->allocatable);
+    assert(ready.button_count == 1);
+    assert(std::strcmp(ready.buttons[0].id, "boot") == 0);
+    assert(ready.buttons[0].gpio == 0 && !ready.buttons[0].active_high);
+    assert(ready.buttons[0].pull == dextrion::ButtonPull::Up);
+    assert(ready.buttons[0].debounce_ms == 60 && ready.buttons[0].long_press_ms == 10000);
+    assert(ready.buttons[0].factory_reset_on_long_press);
 
     dextrion::BoardProfile revision{};
     assert(dextrion::load_board_profile(WaveshareRevB{},revision));
@@ -79,5 +86,11 @@ int main(){
         .add_pin(4,dextrion::PinRole::User,true,"header")
         .add_route(4,dextrion::PinFunction::Uart,dextrion::PeripheralSignal::I2cSda);
     assert(!invalid_route.build(rejected));
+
+    dextrion::BoardProfileBuilder invalid_button;
+    invalid_button.identity("bad_button", "DIY", "bad button", "esp32s3").soc(45,2,240,true,true)
+        .add_pin(4,dextrion::PinRole::User,true,"header")
+        .add_button("boot", 5, false, dextrion::ButtonPull::Up, 60, 10000, true);
+    assert(!invalid_button.build(rejected));
     return 0;
 }

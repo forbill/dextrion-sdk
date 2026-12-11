@@ -7,18 +7,17 @@ set(DEXTRION_SDK_SOURCES
     "src/core/gpio_manager.cpp"
     "src/core/pin_manager.cpp"
     "src/core/peripheral_pin_mapper.cpp"
+    "src/services/button_service.cpp"
 )
-set(DEXTRION_SDK_REQUIRES freertos esp_common)
+set(DEXTRION_SDK_REQUIRES freertos esp_common esp_timer nvs_flash esp_system esp_driver_gpio)
 
-# Keep the base runtime independent from the ESP-IDF GPIO driver.
+# ButtonService is a platform service and owns the ESP-IDF GPIO adapter.
 if(CONFIG_DEXTRION_ENABLE_ESP_IDF_GPIO)
     list(APPEND DEXTRION_SDK_SOURCES "src/platform/esp_idf_gpio_hardware.cpp")
     idf_component_register(
         SRCS ${DEXTRION_SDK_SOURCES}
         INCLUDE_DIRS "include"
-        PRIV_INCLUDE_DIRS "${IDF_PATH}/components/esp_driver_gpio/include"
         REQUIRES ${DEXTRION_SDK_REQUIRES}
-        PRIV_REQUIRES esp_driver_gpio
     )
 else()
     idf_component_register(
