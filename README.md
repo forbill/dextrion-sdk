@@ -4,7 +4,7 @@ Hardware-independent modular IoT foundation for ESP-IDF, written in C++.
 
 **Target:** ESP-IDF 6.1.x  
 **Package:** ESP-IDF Component Manager (dextrion_sdk)  
-**Current version:** 0.11.2
+**Current version:** 0.13.0
 
 ## Implemented foundation
 
@@ -47,10 +47,10 @@ Output level is mandatory. The ESP-IDF adapter preloads the output latch before 
 
 ## Optional API headers
 
-- dextrion/sdk.hpp — base SDK identity and module runtime.
-- dextrion/sdk_gpio.hpp — GPIO manager and hardware adapter.
-- dextrion/sdk_resources.hpp — board profile and resource manager.
-- dextrion/sdk_peripherals.hpp — pin mapping and UART/I2C/SPI contracts.
+- dextrion/sdk.hpp тАФ base SDK identity and module runtime.
+- dextrion/sdk_gpio.hpp тАФ GPIO manager and hardware adapter.
+- dextrion/sdk_resources.hpp тАФ board profile and resource manager.
+- dextrion/sdk_peripherals.hpp тАФ pin mapping and UART/I2C/SPI contracts.
 
 ## Peripheral pin mapping
 
@@ -101,3 +101,10 @@ Relay commands are on, off, toggle, and read-only state. Unknown names (includin
 ## Board-driven hardware services
 
 Board profiles declare logical buttons and their electrical/timing properties. The SDK ButtonService owns GPIO configuration, debounce, press classification and long-press factory reset. Applications consume semantic events only; see docs/requirements/SDK-ARCH-001-board-driven-hardware-services.md.
+## System telemetry
+
+The SDK provides a vendor-neutral SystemMetricsService for the ten established CORE health metrics: uptime, internal free/minimum/largest-block heap, reset reason, MQTT sent/error counters, persistent reboot count, and optional per-core CPU utilization. Initialize NVS before calling start(); the boot counter is stored in the separate dx_system namespace. Bind the stable device UID before encoding.
+
+UdbV1Encoder serializes these readings using the existing Cloud-compatible solarlogger.udb.v1 envelope. It emits only Good samples, includes the source UID and UTC sample time, and enforces the 512-byte wire limit. CPU values remain unavailable unless FreeRTOS runtime statistics are enabled and a valid sampling window has been collected.
+
+This is intentionally not the experimental solarlogger.telemetry/1 durable journal. The SDK does not yet own MQTT credentials, TLS sessions, or the MQTT connection lifecycle; applications pass the encoded envelope to their active transport. The historical core.* key prefix is retained for Cloud compatibility.

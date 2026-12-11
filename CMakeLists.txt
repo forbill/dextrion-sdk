@@ -8,8 +8,9 @@ set(DEXTRION_SDK_SOURCES
     "src/core/pin_manager.cpp"
     "src/core/peripheral_pin_mapper.cpp"
     "src/services/button_service.cpp"
+    "src/services/system_metrics_service.cpp"
 )
-set(DEXTRION_SDK_REQUIRES freertos esp_common esp_timer nvs_flash esp_system esp_driver_gpio)
+set(DEXTRION_SDK_REQUIRES freertos esp_common esp_timer nvs_flash esp_system heap esp_driver_gpio)
 
 # ButtonService is a platform service and owns the ESP-IDF GPIO adapter.
 if(CONFIG_DEXTRION_ENABLE_ESP_IDF_GPIO)

@@ -11,6 +11,7 @@ namespace dextrion {
 
 class DeviceManager;
 class CommandRegistry;
+class SystemMetricsService;
 
 enum class GpioMode : unsigned char { Input, Output, OpenDrain, Analog, Peripheral };
 
@@ -26,7 +27,7 @@ public:
     virtual ~IGpioService() = default;
     virtual Status configure_input(int gpio, GpioPull pull, const char* owner) noexcept = 0;
     // Initial output level is mandatory: there is intentionally no default value.
-    virtual Status configure_output(int gpio, GpioLevel initial_level, const char* owner) noexcept = 0;
+        virtual Status configure_output(int gpio, GpioLevel initial_level, const char* owner) noexcept = 0;
     virtual Status configure_device_output(int gpio, GpioLevel initial_level, const char* owner) noexcept { return configure_output(gpio, initial_level, owner); }
     virtual Status write_output(int gpio, GpioLevel level, const char* owner) noexcept = 0;
     virtual Status release(int gpio, const char* owner) noexcept = 0;
@@ -56,6 +57,7 @@ struct ServiceContext {
     IHttpService* http{nullptr};
     IOtaService* ota{nullptr};
     IStorageService* storage{nullptr};
+    SystemMetricsService* system_metrics{nullptr};
     void* application_context{nullptr};
 };
 
