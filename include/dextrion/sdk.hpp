@@ -7,7 +7,7 @@
 #include "dextrion/services/button_service.hpp"
 #include "dextrion/services/board_runtime.hpp"
 #include "dextrion/services/system_metrics_service.hpp"
-#include "dextrion/telemetry/udb_v1_encoder.hpp"
+#include "dextrion/telemetry/device_telemetry_v1_encoder.hpp"
 namespace dextrion {
 inline constexpr const char* kSdkName = "DEXTRION SDK";
 inline constexpr std::uint32_t kSdkVersionMajor = 0;

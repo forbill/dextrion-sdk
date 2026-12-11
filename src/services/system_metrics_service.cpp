@@ -2,6 +2,7 @@
 
 #include "esp_heap_caps.h"
 #include "esp_system.h"
+#include "esp_random.h"
 #include "esp_timer.h"
 #include "nvs.h"
 #include "sdkconfig.h"
@@ -34,11 +35,16 @@ SystemMetricsService::SystemMetricsService() noexcept {
         "core.cpu0_percent",
         "core.cpu1_percent"
     };
-    for (std::size_t i = 0; i < kMetricCount; ++i) samples_[i].key = keys[i];
+    constexpr MetricUnit units[kMetricCount] = { MetricUnit::Seconds, MetricUnit::Bytes, MetricUnit::Bytes, MetricUnit::Bytes, MetricUnit::Count, MetricUnit::Count, MetricUnit::Count, MetricUnit::Count, MetricUnit::Percent, MetricUnit::Percent };
+    for (std::size_t i = 0; i < kMetricCount; ++i) { samples_[i].key = keys[i]; samples_[i].unit = units[i]; }
 }
 
 bool SystemMetricsService::start() noexcept {
     if (started_) return true;
+    const auto boot_a = esp_random();
+    const auto boot_b = esp_random();
+    std::snprintf(boot_id_, sizeof(boot_id_), "%08lx%08lx",
+        static_cast<unsigned long>(boot_a), static_cast<unsigned long>(boot_b));
     nvs_handle_t handle{};
     if (nvs_open(kNvsNamespace, NVS_READWRITE, &handle) != ESP_OK) return false;
 
